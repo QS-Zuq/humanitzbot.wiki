@@ -1,0 +1,111 @@
+# Setup Guide
+
+## 1. Create a Discord Bot
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
+2. Click **New Application** and give it a name
+3. Go to the **Bot** tab and click **Reset Token** — copy the token
+4. Under **Privileged Gateway Intents**, enable **Message Content Intent**
+5. Go to **OAuth2 → URL Generator**:
+   - Scopes: `bot`, `applications.commands`
+   - Permissions: `Send Messages`, `Embed Links`, `Read Message History`, `Manage Channels`, `Add Reactions`, `Create Public Threads`, `Send Messages in Threads`
+6. Copy the generated URL and open it in your browser to invite the bot to your server
+
+## 2. Get Your Discord IDs
+
+Enable **Developer Mode** in Discord settings first (User Settings → Advanced → Developer Mode).
+
+| ID | How to get it |
+|----|--------------|
+| **Client ID** | Discord Developer Portal → your app → General Information |
+| **Guild ID** | Right-click your Discord server name → Copy Server ID |
+| **Admin Channel ID** | Right-click the channel → Copy Channel ID |
+| **Server Status Channel ID** | A dedicated channel for the live status embed |
+| **Player Stats Channel ID** | A dedicated channel for the stats embed + dropdowns |
+| **Chat Channel ID** *(optional)* | Separate channel for in-game chat relay. If omitted, chat goes to the admin channel |
+
+## 3. Get RCON Details
+
+1. Log in to your server hosting panel
+2. Ensure **RCON** is enabled
+3. Note the **RCON Password**
+4. Copy the RCON **IP:Port** (on Bisect Hosting, this is the third address on the Network tab)
+
+## 4. Get SFTP Details (for logs + save parsing)
+
+SFTP access is needed for:
+- Activity log parsing (deaths, damage, builds, raids)
+- Playtime tracking (connect/disconnect events)
+- Save file parsing (kill stats, vitals, inventory, clans)
+
+Get SFTP credentials from your hosting panel. On Bisect Hosting, use the SFTP tab for host, port, username, and password.
+
+## 5. Configure the Bot
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and fill in your values. At minimum you need:
+
+```env
+DISCORD_TOKEN=your_bot_token
+DISCORD_CLIENT_ID=your_client_id
+DISCORD_GUILD_ID=your_guild_id
+ADMIN_CHANNEL_ID=your_admin_channel_id
+RCON_HOST=your_server_ip
+RCON_PORT=27015
+RCON_PASSWORD=your_rcon_password
+```
+
+### Optional Settings
+
+| Setting | Description |
+|---------|-------------|
+| `SHOW_RAID_STATS=true` | Enable raid stats display (for PVP servers; off by default for PVE) |
+| `CHAT_CHANNEL_ID` | Separate channel for in-game chat relay |
+| `DISCORD_INVITE_LINK` | Discord invite link to broadcast in-game |
+| `SERVER_STATUS_CHANNEL_ID` | Channel for the live server-status embed |
+| `PLAYER_STATS_CHANNEL_ID` | Channel for the player-stats embed + dropdowns |
+| `LOG_CHANNEL_ID` | Channel for game log events (damage, builds, etc.) |
+
+See `.env.example` for the full list.
+
+### Polling Intervals
+
+All intervals are configurable via `.env` (values in milliseconds).
+
+| System | Env Variable | Default | Description |
+|--------|-------------|---------|-------------|
+| Chat Relay | `CHAT_POLL_INTERVAL` | 10 s | Polls in-game chat via RCON `fetchchat` |
+| Status Cache | `STATUS_CACHE_TTL` | 30 s | Refreshes the cached server info response |
+| Server Status Embed | `SERVER_STATUS_INTERVAL` | 30 s | Updates the live server-status text embed |
+| Status Voice Channels | `STATUS_CHANNEL_INTERVAL` | 5 min | Renames voice channels (player count) |
+| Log Watcher | `LOG_POLL_INTERVAL` | 30 s | Polls game logs via SFTP |
+| Save File Parser | `SAVE_POLL_INTERVAL` | 5 min | Downloads and parses the save file via SFTP |
+| Auto-Msg: Discord Link | `AUTO_MSG_LINK_INTERVAL` | 10 min | Broadcasts Discord invite link in-game |
+| Auto-Msg: Promo | `AUTO_MSG_PROMO_INTERVAL` | 15 min | Broadcasts promo message in-game |
+| Auto-Msg: Join Check | `AUTO_MSG_JOIN_CHECK` | 10 s | Checks for new player joins (welcome message) |
+
+> **Note:** Discord rate-limits voice channel renames to ~2 per 10 minutes per channel. Keep `STATUS_CHANNEL_INTERVAL` at 5 minutes or higher.
+
+## 6. Install & Run
+
+Requires **Node.js 18+**.
+
+```bash
+npm install
+npm start
+```
+
+Slash commands are automatically registered on startup — no need to run `deploy-commands.js` separately.
+
+## First-Run Data Import
+
+If your server has been running and you want to import historical data:
+
+```bash
+node setup.js
+```
+
+This downloads log files via SFTP and builds the data files. See [Setup Utility](Setup-Utility) for details.

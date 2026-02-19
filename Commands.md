@@ -1,0 +1,60 @@
+# Commands
+
+## Slash Commands
+
+| Command | Description |
+|---------|-------------|
+| `/server` | Show server world info (time, season, weather, player count) |
+| `/players` | List all online players with playtime |
+| `/playtime [player]` | Playtime leaderboard, or look up a specific player by name |
+| `/playerstats` | Player activity stats overview with interactive dropdown |
+| `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
+
+### /server
+Queries RCON `info` and `Players` commands. Shows all key:value fields returned by the server plus the online player count.
+
+### /players
+Lists all currently connected players with their playtime. Chunks into multiple fields if the list exceeds Discord's embed limits.
+
+### /playtime
+Without arguments, shows a top-20 leaderboard sorted by total playtime. With a player name, shows that player's total playtime, session count, and Steam ID.
+
+### /playerstats
+Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdown to select individual players. Selecting a player shows their full stats from the log data. The dropdown has a 2-minute timeout.
+
+### /rcon
+Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).
+
+---
+
+## Supported RCON Commands
+
+Based on the [HumanitZ RCON documentation](https://help.bisecthosting.com/hc/en-us/articles/46144468611483):
+
+| Command | Description |
+|---------|-------------|
+| `info` | Prints current world information |
+| `Players` | Lists connected players (name + SteamID) |
+| `admin [message]` | Sends a message with [Admin] tag |
+| `fetchchat` | Fetches recent in-game chat messages |
+| `kick [SteamID]` | Kicks a player |
+| `ban [SteamID]` | Bans a player |
+| `unban [SteamID]` | Unbans a player |
+| `fetchbanned` | Lists banned SteamIDs |
+| `teleport [SteamID]` | Teleport to nearest spawn |
+| `unstuck [SteamID]` | Unstucks a player |
+| `season [name]` | Sets the current season |
+| `weather [name]` | Sets the current weather |
+| `restart [minutes]` | Restarts after X minutes |
+| `QuickRestart` | Restarts after 1 minute |
+| `RestartNow` | Restarts immediately |
+| `CancelRestart` | Cancels a pending restart |
+| `shutdown` | Shuts down immediately |
+
+All of these can be used from Discord via the `/rcon` command.
+
+## In-Game Commands
+
+| Command | Description |
+|---------|-------------|
+| `!admin [reason]` | Request admin assistance — triggers an @here ping in the admin Discord channel |

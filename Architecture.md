@@ -1,0 +1,125 @@
+# Architecture
+
+## Project Structure
+
+```
+humanitzbot/
+├── .env.example              # Template for environment variables
+├── .gitignore
+├── package.json
+├── README.md
+├── setup.js                  # First-run setup, import, and validation utility
+├── data/                     # Runtime data (gitignored)
+│   ├── player-stats.json     # Log-based player stats
+│   ├── playtime.json         # Cumulative playtime records
+│   └── kill-tracker.json     # Persistent all-time kill accumulator
+└── src/
+    ├── index.js              # Entry point — starts bot, wires modules
+    ├── config.js             # Loads and validates .env configuration
+    ├── rcon.js               # Source RCON client with auto-reconnect
+    ├── server-info.js        # RCON command wrappers & response parsers
+    ├── chat-relay.js         # Bidirectional chat bridge with daily threads
+    ├── status-channels.js    # Live voice channel dashboard
+    ├── server-status.js      # Live server status text embed
+    ├── player-stats-channel.js # Player stats embed with player + clan dropdowns
+    ├── player-stats.js       # Log-based per-player stat tracker
+    ├── playtime-tracker.js   # Cumulative playtime tracker
+    ├── log-watcher.js        # SFTP log parser with daily threads
+    ├── save-parser.js        # UE4 GVAS binary save file parser
+    ├── player-embed.js       # Player stat embed builder
+    ├── auto-messages.js      # Periodic in-game broadcasts + join welcomes
+    ├── deploy-commands.js    # Manual slash command registration script
+    └── commands/
+        ├── server.js         # /server
+        ├── players.js        # /players
+        ├── playtime.js       # /playtime
+        ├── playerstats.js    # /playerstats
+        └── rcon.js           # /rcon (admin only)
+```
+
+## Module Reference
+
+### Entry Point (`index.js`)
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown.
+
+### Config (`config.js`)
+Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings.
+
+### RCON (`rcon.js`)
+Custom Source RCON client designed for HumanitZ's non-standard response behavior. Features:
+- TCP connection with authentication
+- Command serialization (one at a time)
+- Response collection with 1s idle timeout (HumanitZ sends data in multiple packets)
+- Response caching with configurable TTL
+- Auto-reconnect on disconnect (15s delay)
+- Non-standard packet handling (treats oversized packets as raw text)
+
+### Server Info (`server-info.js`)
+Wraps RCON commands (`info`, `Players`, `admin`) into parsed objects. Handles the various response formats HumanitZ returns.
+
+### Chat Relay (`chat-relay.js`)
+- **Inbound:** Polls `fetchchat` via RCON, diffs against previous snapshot, parses HumanitZ markup (`<PN>Name</>`), relays to daily thread
+- **Outbound:** Listens for Discord messages in admin channel, sends as `admin` RCON
+- **!admin:** Detects in-game `!admin` calls, pings @here in admin channel, replies in-game
+
+### Status Channels (`status-channels.js`)
+Creates/manages a locked voice channel showing player count. Handles category creation, permission overrides, and rate-limit-safe renaming.
+
+### Server Status (`server-status.js`)
+Posts and continuously edits a single embed in a dedicated text channel. Combines server info, player list, playtime leaderboard, activity stats, and peak statistics.
+
+### Player Stats Channel (`player-stats-channel.js`)
+Main data hub. Downloads save files via SFTP, parses them, and merges with log-based stats. Manages:
+- Kill tracker (cumulative across player deaths)
+- Overview embed with leaderboards
+- Player select menu (full per-player stats)
+- Clan select menu (aggregated clan stats)
+
+### Player Stats (`player-stats.js`)
+Tracks every log event per-player: deaths, builds (with item breakdown), raids, loot, damage (classified by source), connects, admin access, cheat flags, name changes. Resolves name-only events to SteamIDs via ID map and playtime tracker.
+
+### Playtime Tracker (`playtime-tracker.js`)
+Session-based playtime tracking. Periodic auto-save with rollback on failure. Peak tracking, ghost entry cleanup, duration formatting.
+
+### Log Watcher (`log-watcher.js`)
+Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Batches build/loot/raid events to reduce spam.
+
+### Save Parser (`save-parser.js`)
+Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, and more. Also parses `Save_ClanData.sav`.
+
+### Player Embed (`player-embed.js`)
+Builds detailed Discord embeds for individual player stats. Shared between `/playerstats` command and the persistent dropdown.
+
+### Auto Messages (`auto-messages.js`)
+Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages.
+
+### Deploy Commands (`deploy-commands.js`)
+Standalone script for registering slash commands. Not needed in normal operation (commands auto-register on startup), but available for manual use.
+
+## Data Flow
+
+```
+Game Server
+    │
+    ├── RCON ──────────> rcon.js ──> server-info.js ──> chat-relay.js
+    │   (commands)                                      status-channels.js
+    │                                                   server-status.js
+    │                                                   auto-messages.js
+    │
+    ├── SFTP ──────────> log-watcher.js ──────────────> player-stats.js
+    │   (HMZLog.log)                                    playtime-tracker.js
+    │   (ConnectedLog)
+    │   (IDMapped.txt)
+    │
+    └── SFTP ──────────> player-stats-channel.js ─────> save-parser.js
+        (Save file)      (kill-tracker.json)
+        (ClanData.sav)
+```
+
+## Data Files
+
+| File | Description |
+|------|-------------|
+| `data/player-stats.json` | All log-derived per-player stats (deaths, builds, raids, damage, etc.) |
+| `data/playtime.json` | Cumulative playtime, session counts, peak stats |
+| `data/kill-tracker.json` | All-time kill accumulator (survives in-game death resets) |

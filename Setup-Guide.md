@@ -83,8 +83,8 @@ All intervals are configurable via `.env` (values in milliseconds).
 | Status Voice Channels | `STATUS_CHANNEL_INTERVAL` | 5 min | Renames voice channels (player count) |
 | Log Watcher | `LOG_POLL_INTERVAL` | 30 s | Polls game logs via SFTP |
 | Save File Parser | `SAVE_POLL_INTERVAL` | 5 min | Downloads and parses the save file via SFTP |
-| Auto-Msg: Discord Link | `AUTO_MSG_LINK_INTERVAL` | 10 min | Broadcasts Discord invite link in-game |
-| Auto-Msg: Promo | `AUTO_MSG_PROMO_INTERVAL` | 15 min | Broadcasts promo message in-game |
+| Auto-Msg: Discord Link | `AUTO_MSG_LINK_INTERVAL` | 30 min | Broadcasts Discord invite link in-game |
+| Auto-Msg: Promo | `AUTO_MSG_PROMO_INTERVAL` | 45 min | Broadcasts promo message in-game |
 | Auto-Msg: Join Check | `AUTO_MSG_JOIN_CHECK` | 10 s | Checks for new player joins (welcome message) |
 
 > **Note:** Discord rate-limits voice channel renames to ~2 per 10 minutes per channel. Keep `STATUS_CHANNEL_INTERVAL` at 5 minutes or higher.

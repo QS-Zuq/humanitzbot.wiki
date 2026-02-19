@@ -120,15 +120,17 @@ Build, loot, and raid events are batched over 60-second windows to reduce Discor
 ## Auto-Messages
 
 ### Discord Link Broadcast
-Periodically sends the Discord invite link in-game (every 10 min default). Skipped if a welcome message was sent recently.
+Periodically sends the Discord invite link in-game (every 30 min default). Skipped if a welcome message was sent recently.
 
 ### Promo Message
-Longer promotional message broadcast (every 15 min default). Also skipped near recent welcomes.
+Longer promotional message broadcast (every 45 min default). Also skipped near recent welcomes.
 
 ### Welcome Messages
 When a new player joins:
-- **First-time players:** "Welcome to the server! Join our Discord..."
-- **Returning players:** "Welcome back! Your total playtime since [date] is [time]. Join our Discord..."
+- **First-time players:** "Welcome to the server! Type !admin in chat if you need help from an admin. Join our Discord..."
+- **Returning players:** "Welcome back! Your total playtime since [date] is [time]. Type !admin in chat if you need help. Discord..."
+
+Both messages include a reminder about the `!admin` command so players know how to reach admins in-game.
 
 ---
 

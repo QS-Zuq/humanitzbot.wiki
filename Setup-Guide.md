@@ -63,11 +63,19 @@ RCON_PASSWORD=your_rcon_password
 | Setting | Description |
 |---------|-------------|
 | `SHOW_RAID_STATS=true` | Enable raid stats display (for PVP servers; off by default for PVE) |
+| `SHOW_VITALS=false` | Hide vitals bars (health, hunger, thirst, etc.) from player stats |
+| `SHOW_STATUS_EFFECTS=false` | Hide status effects and body conditions |
+| `SHOW_INVENTORY=false` | Hide player inventory, equipment, and quick slots |
+| `SHOW_RECIPES=false` | Hide unlocked crafting and building recipes |
+| `SHOW_LORE=false` | Hide lore entry count |
+| `SHOW_CONNECTIONS=false` | Hide connect/disconnect/admin login counts |
 | `CHAT_CHANNEL_ID` | Separate channel for in-game chat relay |
 | `DISCORD_INVITE_LINK` | Discord invite link to broadcast in-game |
 | `SERVER_STATUS_CHANNEL_ID` | Channel for the live server-status embed |
 | `PLAYER_STATS_CHANNEL_ID` | Channel for the player-stats embed + dropdowns |
 | `LOG_CHANNEL_ID` | Channel for game log events (damage, builds, etc.) |
+
+> **Note:** All `SHOW_*` toggles (except `SHOW_RAID_STATS`) are **on by default**. Set them to `false` to hide the section.
 
 See `.env.example` for the full list.
 

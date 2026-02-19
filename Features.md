@@ -71,7 +71,7 @@ Kill stats persist across player deaths. HumanitZ resets a player's kill counter
 ## Bidirectional Chat Bridge
 
 ### Discord → Server
-Messages posted in the admin channel are broadcast in-game as `[Admin]` messages via RCON.
+Messages posted in the chat channel (or admin channel if `CHAT_CHANNEL_ID` is not configured) are broadcast in-game as `[Admin]` messages via RCON.
 
 ### Server → Discord
 In-game chat is polled via `fetchchat` RCON and relayed to a daily thread (`💬 Chat Log — 19 Feb 2026`).
@@ -85,11 +85,15 @@ Parsed message types:
 ### !admin Alerts
 Players typing `!admin` in-game triggers an `@here` ping in the admin channel with player name and reason. An in-game acknowledgement is sent back automatically.
 
+![Admin Alert Embed](images/admin-alert.png)
+
 ---
 
 ## Activity Logging
 
 Server logs are parsed via SFTP and posted to daily threads (`📋 Activity Log — 19 Feb 2026`):
+
+![Daily Threads](images/daily-threads.png)
 
 - 📥 Player connected / 📤 disconnected
 - 💀 Player deaths
@@ -99,6 +103,8 @@ Server logs are parsed via SFTP and posted to daily threads (`📋 Activity Log 
 - 💥 Building destroyed
 - 🔑 Admin access granted
 - 🚨 Anti-cheat flags
+
+![Log Events](images/log-events.png)
 
 At day rollover, a **Daily Summary** embed is posted to the main channel with aggregate counts.
 

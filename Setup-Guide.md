@@ -86,6 +86,14 @@ Only apply when `ENABLE_AUTO_MESSAGES=true`.
 | `ENABLE_AUTO_MSG_PROMO` | `true` | Periodic promo message broadcast |
 | `ENABLE_AUTO_MSG_WELCOME` | `true` | Welcome messages on player join |
 
+#### Feature Toggles — Kill & Survival Feed
+
+Only applies when both `ENABLE_LOG_WATCHER` and `ENABLE_PLAYER_STATS` are `true`.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ENABLE_KILL_FEED` | `true` | Post kill and survival activity deltas to the daily activity thread |
+
 #### Feature Toggles — Player Stats Sections
 
 Only apply when `ENABLE_PLAYER_STATS=true`. All are **on by default** (except raid stats).

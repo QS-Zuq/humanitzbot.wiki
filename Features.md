@@ -65,7 +65,7 @@ View comprehensive per-player stats including:
 View aggregated clan stats from in-game clan groups (parsed from `Save_ClanData.sav`):
 - Combined kills, survival, activity
 - Member breakdown with individual stats
-- Clan roles (Leader, Officer, Member, Recruit)
+- Clan roles (Leader, Member)
 
 ### Kill & Survival Tracker
 

@@ -173,3 +173,72 @@ Custom UE4 GVAS binary parser that reads the dedicated server save file and extr
 - Professions
 
 Also parses `Save_ClanData.sav` for clan membership and roles.
+
+---
+
+## PvP Scheduler
+
+Automatically toggles PvP on and off at scheduled real-world hours — ideal for servers that want PvP during peak hours only.
+
+### How It Works
+
+1. **Every 60 seconds**, the scheduler checks the current time (in your configured IANA timezone) against the PvP window
+2. When a state change is needed, it starts a **countdown sequence** with in-game and Discord warnings at configurable intervals (default: 10, 5, 3, 2, 1 minutes before)
+3. At countdown zero:
+   - Downloads `GameServerSettings.ini` via SFTP
+   - Toggles the `PVP=0` ↔ `PVP=1` line
+   - Uploads the modified file
+   - Sends a final announcement in-game and Discord
+   - Restarts the server (tries `RestartNow`, falls back to `QuickRestart`)
+4. Posts a state-change embed to the daily activity thread (🔴 PvP ENABLED / 🟢 PvP DISABLED)
+
+### State Safety
+
+- The scheduler **only updates its internal state after a confirmed restart** — if the restart command fails, it will retry on the next tick
+- On startup, reads the current `PVP=` value from the ini file via SFTP to sync state
+- If state is unknown (e.g. SFTP failed), it retries reading instead of assuming
+
+### Overnight Windows
+
+Supports overnight PvP windows (e.g. `PVP_START_HOUR=22`, `PVP_END_HOUR=6`). The scheduler correctly handles wrap-around.
+
+### Configuration
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ENABLE_PVP_SCHEDULER` | `false` | Disabled by default — must opt in |
+| `PVP_START_HOUR` | — | Hour PvP turns ON (0–23, in `PVP_TIMEZONE`) |
+| `PVP_END_HOUR` | — | Hour PvP turns OFF (0–23, in `PVP_TIMEZONE`) |
+| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`) — DST handled automatically |
+| `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
+| `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | Path to the server settings file on SFTP |
+
+### Example
+
+PvP from 6 PM to 10 PM US Eastern time:
+
+```env
+ENABLE_PVP_SCHEDULER=true
+PVP_START_HOUR=18
+PVP_END_HOUR=22
+PVP_TIMEZONE=America/New_York
+PVP_RESTART_DELAY=10
+```
+
+The server will restart twice daily:
+- **5:50 PM ET** — countdown starts, server restarts at 6:00 PM with PvP ON
+- **9:50 PM ET** — countdown starts, server restarts at 10:00 PM with PvP OFF
+
+Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
+
+---
+
+## Bot Lifecycle Notifications
+
+The bot posts status embeds to the admin channel:
+
+- **🟢 Bot Online** — posted on startup, lists all active modules
+- **🔴 Bot Offline** — posted on shutdown (SIGINT, SIGTERM, or uncaught exception), shows uptime and reason
+
+This helps track bot restarts, crashes, and planned maintenance.
+

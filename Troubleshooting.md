@@ -4,7 +4,7 @@
 
 | Problem | Cause | Fix |
 |---------|-------|-----|
-| **Bot starts but no status channels appear** | `STATUS_CATEGORY_ID` or `STATUS_CHANNEL_ID` not set, or bot lacks Manage Channels permission | Set the channel/category IDs in `.env`. Grant the bot **Manage Channels** and **Connect** permissions in the target category. |
+| **Bot starts but no status channels appear** | Bot lacks Manage Channels permission, or `ENABLE_STATUS_CHANNELS=false` | The bot auto-creates the category and voice channel. Grant the bot **Manage Channels** and **Connect** permissions in the server. |
 | **RCON connection refused / times out** | Wrong host, port, or password; server firewall blocking the port | Verify `RCON_HOST`, `RCON_PORT`, `RCON_PASSWORD` in `.env`. Ensure the RCON port (default 27015) is open on the server. |
 | **Chat relay shows no messages** | `ADMIN_CHANNEL_ID` not set, or the bot isn't polling yet | Set `ADMIN_CHANNEL_ID` to your relay channel. The relay starts polling once the RCON connection is established. |
 | **Player stats embed is empty** | Save file not accessible via SFTP, or path is wrong | Verify `FTP_*` and `FTP_SAVE_PATH` settings. Use `node setup.js --find` to explore the SFTP directory. |

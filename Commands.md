@@ -25,6 +25,8 @@ Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdow
 ### /rcon
 Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).
 
+**Blocked commands:** The following destructive commands are blocked from Discord for safety: `shutdown`, `quit`, `exit`, `RestartNow`, `QuickRestart`. Use the hosting panel or direct RCON for these.
+
 ---
 
 ## Supported RCON Commands
@@ -51,7 +53,7 @@ Based on the [HumanitZ RCON documentation](https://help.bisecthosting.com/hc/en-
 | `CancelRestart` | Cancels a pending restart |
 | `shutdown` | Shuts down immediately |
 
-All of these can be used from Discord via the `/rcon` command.
+All of these can be used from Discord via the `/rcon` command, except destructive commands (`shutdown`, `quit`, `exit`, `RestartNow`, `QuickRestart`) which are blocked for safety.
 
 ## In-Game Commands
 

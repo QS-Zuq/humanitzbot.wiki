@@ -28,6 +28,7 @@ humanitzbot/
     ├── save-parser.js        # UE4 GVAS binary save file parser
     ├── player-embed.js       # Player stat embed builder
     ├── auto-messages.js      # Periodic in-game broadcasts + join welcomes
+    ├── pvp-scheduler.js      # Scheduled PvP toggling via SFTP + server restart
     ├── deploy-commands.js    # Manual slash command registration script
     └── commands/
         ├── server.js         # /server
@@ -40,7 +41,7 @@ humanitzbot/
 ## Module Reference
 
 ### Entry Point (`index.js`)
-Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown.
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Posts 🟢 **Bot Online** / 🔴 **Bot Offline** notification embeds to the admin channel with active module list and uptime. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
 Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling — no more confusing `=== 'true'` vs `!== 'false'` patterns.
@@ -94,6 +95,9 @@ Builds detailed Discord embeds for individual player stats. Shared between `/pla
 ### Auto Messages (`auto-messages.js`)
 Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages.
 
+### PvP Scheduler (`pvp-scheduler.js`)
+Toggles PvP on/off at configured real-world hours. Every 60 seconds, checks whether the current time (in the configured IANA timezone) falls inside the PvP window. When a state change is needed, runs a countdown with in-game + Discord warnings (10, 5, 3, 2, 1 min), then downloads `GameServerSettings.ini` via SFTP, toggles the `PVP=` line, uploads the file, and restarts the server. Posts state-change embeds to the daily activity thread. Only updates internal state after a confirmed restart.
+
 ### Deploy Commands (`deploy-commands.js`)
 Standalone script for registering slash commands. Not needed in normal operation (commands auto-register on startup), but available for manual use.
 
@@ -112,9 +116,12 @@ Game Server
     │   (ConnectedLog)
     │   (IDMapped.txt)
     │
-    └── SFTP ──────────> player-stats-channel.js ─────> save-parser.js
-        (Save file)      (kill-tracker.json)
-        (ClanData.sav)
+    ├── SFTP ──────────> player-stats-channel.js ─────> save-parser.js
+    │   (Save file)      (kill-tracker.json)
+    │   (ClanData.sav)
+    │
+    └── SFTP ──────────> pvp-scheduler.js
+        (Settings.ini)    (PvP toggle + restart)
 ```
 
 ## Data Files

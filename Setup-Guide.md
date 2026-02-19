@@ -100,6 +100,32 @@ npm start
 
 Slash commands are automatically registered on startup — no need to run `deploy-commands.js` separately.
 
+## Hosting the Bot
+
+The bot needs to run 24/7 to keep the dashboard, chat relay, and status channels live. You have several options:
+
+### Bisect Hosting (Dedicated Bot Hosting)
+
+[Bisect Hosting](https://www.bisecthosting.com/) offers dedicated Discord bot hosting — this is the easiest option if your game server is already hosted there, since the bot can reach RCON and SFTP on the internal network with minimal latency.
+
+1. Order a **Discord Bot** plan from Bisect Hosting
+2. Upload the project files (or clone from your GitHub repo)
+3. Set the startup command to `node src/index.js`
+4. Configure your `.env` file via the Bisect panel's file manager
+5. For RCON/SFTP host, you can often use `localhost` or the internal IP if the game server is on the same node
+
+> **Tip:** Hosting the bot on the same provider as your game server reduces latency for RCON commands and SFTP downloads, especially for save file parsing.
+
+### Other Options
+
+| Option | Notes |
+|--------|-------|
+| **VPS** (e.g. Hetzner, DigitalOcean, Contabo) | Full control. Use `pm2` or `systemd` to keep the bot running. |
+| **Home PC / local machine** | Free, but the bot goes offline when your PC is off. Fine for testing. |
+| **Railway / Render** | PaaS options that can run Node.js apps. May have cold-start issues. |
+
+For any host, ensure the bot can reach your game server's RCON port and SFTP port from the network.
+
 ## First-Run Data Import
 
 If your server has been running and you want to import historical data:

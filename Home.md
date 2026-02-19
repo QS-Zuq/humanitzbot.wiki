@@ -4,7 +4,7 @@ A comprehensive Discord bot for HumanitZ dedicated servers. Connects via RCON fo
 
 ## Pages
 
-- **[Setup Guide](Setup-Guide)** — Discord bot creation, RCON/SFTP configuration, all `.env` options
+- **[Setup Guide](Setup-Guide)** — Discord bot creation, RCON/SFTP configuration, hosting (Bisect, VPS, etc.), all `.env` options
 - **[Features](Features)** — Detailed breakdown of every feature and how it works
 - **[Commands](Commands)** — Slash commands and supported RCON commands
 - **[Architecture](Architecture)** — Project structure, data flow, and module reference

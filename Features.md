@@ -155,6 +155,8 @@ When a new player joins:
 
 Both messages include a reminder about the `!admin` command so players know how to reach admins in-game.
 
+![Welcome Back Message](images/admin-welcome-back.png)
+
 ---
 
 ## Save File Parser
@@ -230,6 +232,12 @@ The server will restart twice daily:
 - **9:50 PM ET** — countdown starts, server restarts at 10:00 PM with PvP OFF
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
+
+![PvP ON Countdown Warnings](images/admin-pvp-on-alerts.png)
+
+After the restart, PvP is enabled and the server name may show the PvP window if configured:
+
+![PvP ON State](images/admin-pvp-on.png)
 
 ---
 

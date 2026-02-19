@@ -1,5 +1,7 @@
 # Features
 
+> **All features are modular.** Every major feature can be independently enabled or disabled via `ENABLE_*` toggles in your `.env` file. See the [Setup Guide](Setup-Guide) for the full toggle reference.
+
 ## Live Server Status
 
 ### Voice Channel Dashboard

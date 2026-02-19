@@ -237,8 +237,6 @@ Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"
 
 After the restart, PvP is enabled and the server name may show the PvP window if configured:
 
-![PvP ON State](images/admin-pvp-on.png)
-
 ---
 
 ## Bot Lifecycle Notifications

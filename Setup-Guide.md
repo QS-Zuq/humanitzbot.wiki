@@ -60,22 +60,56 @@ RCON_PASSWORD=your_rcon_password
 
 ### Optional Settings
 
+#### Feature Toggles — Major Modules
+
+All major features are **enabled by default**. Set any to `false` to completely disable that module at startup.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ENABLE_STATUS_CHANNELS` | `true` | Voice channel player count dashboard |
+| `ENABLE_SERVER_STATUS` | `true` | Live server-status text embed |
+| `ENABLE_CHAT_RELAY` | `true` | Bidirectional chat bridge + `!admin` alerts |
+| `ENABLE_AUTO_MESSAGES` | `true` | All periodic broadcasts + join welcomes |
+| `ENABLE_LOG_WATCHER` | `true` | SFTP log parsing + daily activity threads |
+| `ENABLE_PLAYER_STATS` | `true` | Save-file parsing + stats embed + dropdowns |
+| `ENABLE_PLAYTIME` | `true` | Cumulative playtime tracking |
+
+> **Tip:** If you disable `ENABLE_CHAT_RELAY` and `ENABLE_LOG_WATCHER`, you don't need `ADMIN_CHANNEL_ID` at all.
+
+#### Feature Toggles — Auto-Message Sub-Features
+
+Only apply when `ENABLE_AUTO_MESSAGES=true`.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ENABLE_AUTO_MSG_LINK` | `true` | Periodic Discord link broadcast |
+| `ENABLE_AUTO_MSG_PROMO` | `true` | Periodic promo message broadcast |
+| `ENABLE_AUTO_MSG_WELCOME` | `true` | Welcome messages on player join |
+
+#### Feature Toggles — Player Stats Sections
+
+Only apply when `ENABLE_PLAYER_STATS=true`. All are **on by default** (except raid stats).
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `SHOW_RAID_STATS` | `false` | Raid stats display (for PVP servers) |
+| `SHOW_VITALS` | `true` | Vitals bars (health, hunger, thirst, etc.) |
+| `SHOW_STATUS_EFFECTS` | `true` | Status effects and body conditions |
+| `SHOW_INVENTORY` | `true` | Inventory, equipment, and quick slots |
+| `SHOW_RECIPES` | `true` | Unlocked crafting and building recipes |
+| `SHOW_LORE` | `true` | Lore entry count |
+| `SHOW_CONNECTIONS` | `true` | Connect/disconnect/admin login counts |
+
+#### Channel IDs
+
 | Setting | Description |
 |---------|-------------|
-| `SHOW_RAID_STATS=true` | Enable raid stats display (for PVP servers; off by default for PVE) |
-| `SHOW_VITALS=false` | Hide vitals bars (health, hunger, thirst, etc.) from player stats |
-| `SHOW_STATUS_EFFECTS=false` | Hide status effects and body conditions |
-| `SHOW_INVENTORY=false` | Hide player inventory, equipment, and quick slots |
-| `SHOW_RECIPES=false` | Hide unlocked crafting and building recipes |
-| `SHOW_LORE=false` | Hide lore entry count |
-| `SHOW_CONNECTIONS=false` | Hide connect/disconnect/admin login counts |
-| `CHAT_CHANNEL_ID` | Separate channel for in-game chat relay |
-| `DISCORD_INVITE_LINK` | Discord invite link to broadcast in-game |
+| `ADMIN_CHANNEL_ID` | Admin channel for chat relay, log events, `!admin` alerts. Optional if those modules are disabled. |
+| `CHAT_CHANNEL_ID` | Separate channel for in-game chat relay (falls back to admin channel) |
 | `SERVER_STATUS_CHANNEL_ID` | Channel for the live server-status embed |
 | `PLAYER_STATS_CHANNEL_ID` | Channel for the player-stats embed + dropdowns |
-| `LOG_CHANNEL_ID` | Channel for game log events (damage, builds, etc.) |
-
-> **Note:** All `SHOW_*` toggles (except `SHOW_RAID_STATS`) are **on by default**. Set them to `false` to hide the section.
+| `LOG_CHANNEL_ID` | Channel for game log events (falls back to admin channel) |
+| `DISCORD_INVITE_LINK` | Discord invite link to broadcast in-game |
 
 See `.env.example` for the full list.
 

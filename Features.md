@@ -233,9 +233,6 @@ The server will restart twice daily:
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
 
-![PvP ON in 3 Minutes](images/admin-pvp-in-3-mins.png)
-![PVE in 13 Minutes](images/admin-pve-in-13-mins.png)
-
 ![PvP ON Countdown Warnings](images/admin-pvp-on-alerts.png)
 
 After the restart, PvP is enabled and the server name may show the PvP window if configured:

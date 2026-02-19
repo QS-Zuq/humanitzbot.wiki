@@ -70,8 +70,9 @@ Posts and continuously edits a single embed in a dedicated text channel. Combine
 
 ### Player Stats Channel (`player-stats-channel.js`)
 Main data hub. Downloads save files via SFTP, parses them, and merges with log-based stats. Manages:
-- Kill tracker (cumulative across player deaths)
-- Overview embed with leaderboards
+- Kill and survival tracker (cumulative across player deaths — kills, headshots, days survived, bites, afflictions, fish caught, etc.)
+- Kill and survival activity feed (posts batched deltas to daily activity thread)
+- Overview embed with leaderboards (top killers, playtime, survivors, afflicted, fishers, bitten)
 - Player select menu (full per-player stats)
 - Clan select menu (aggregated clan stats)
 
@@ -122,4 +123,4 @@ Game Server
 |------|-------------|
 | `data/player-stats.json` | All log-derived per-player stats (deaths, builds, raids, damage, etc.) |
 | `data/playtime.json` | Cumulative playtime, session counts, peak stats |
-| `data/kill-tracker.json` | All-time kill accumulator (survives in-game death resets) |
+| `data/kill-tracker.json` | All-time kill and survival accumulator (survives in-game death resets) |

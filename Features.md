@@ -36,8 +36,11 @@ A dedicated channel with a persistent embed showing:
 **Server-wide leaderboards:**
 - Top killers (all-time, surviving death resets)
 - Top playtime
-- Longest survivors (days survived)
-- Aggregate kill stats and log activity
+- Longest survivors (days survived, all-time)
+- Most afflicted (all-time)
+- Top fishers (all-time)
+- Most bitten (all-time)
+- Aggregate kill stats, survival stats, and log activity
 
 **Two interactive dropdowns:**
 
@@ -64,9 +67,21 @@ View aggregated clan stats from in-game clan groups (parsed from `Save_ClanData.
 - Member breakdown with individual stats
 - Clan roles (Leader, Officer, Member, Recruit)
 
-### Kill Tracker
+### Kill & Survival Tracker
 
-Kill stats persist across player deaths. HumanitZ resets a player's kill counter when they die — the bot detects this and banks the previous life's kills into a cumulative total, so leaderboards reflect all-time performance.
+Kill and survival stats persist across player deaths. HumanitZ resets a player's counters when they die — the bot detects this and banks the previous life's stats into a cumulative total, so leaderboards reflect all-time performance.
+
+Tracked kill stats: zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle.
+Tracked survival stats: days survived, bites, times bitten, afflictions, fish caught, pike caught.
+
+### Kill & Survival Activity Feed
+
+When the bot detects stat changes between save polls, it posts batched activity embeds to the daily activity thread:
+
+- **Kill Activity** — per-player kill deltas (e.g. "Zuq — +15 kills, +8 headshots")
+- **Survival Activity** — per-player survival deltas (e.g. "Zuq — +3 days survived, 2 afflictions")
+
+Controlled by the `ENABLE_KILL_FEED` toggle.
 
 ---
 
@@ -93,7 +108,7 @@ Players typing `!admin` in-game triggers an `@here` ping in the admin channel wi
 
 ## Activity Logging
 
-Server logs are parsed via SFTP and posted to daily threads (`📋 Activity Log — 19 Feb 2026`):
+Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`):
 
 ![Daily Threads](images/daily-threads.png)
 

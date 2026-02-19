@@ -43,7 +43,7 @@ humanitzbot/
 Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown.
 
 ### Config (`config.js`)
-Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings.
+Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling — no more confusing `=== 'true'` vs `!== 'false'` patterns.
 
 ### RCON (`rcon.js`)
 Custom Source RCON client designed for HumanitZ's non-standard response behavior. Features:
@@ -55,11 +55,11 @@ Custom Source RCON client designed for HumanitZ's non-standard response behavior
 - Non-standard packet handling (treats oversized packets as raw text)
 
 ### Server Info (`server-info.js`)
-Wraps RCON commands (`info`, `Players`, `admin`) into parsed objects. Handles the various response formats HumanitZ returns.
+Wraps RCON commands (`info`, `Players`, `admin`, `fetchchat`) into parsed objects. Handles the various response formats HumanitZ returns.
 
 ### Chat Relay (`chat-relay.js`)
 - **Inbound:** Polls `fetchchat` via RCON, diffs against previous snapshot, parses HumanitZ markup (`<PN>Name</>`), relays to daily thread
-- **Outbound:** Listens for Discord messages in admin channel, sends as `admin` RCON
+- **Outbound:** Listens for Discord messages in the chat channel (falls back to admin channel if `CHAT_CHANNEL_ID` is not set), sends as `admin` RCON
 - **!admin:** Detects in-game `!admin` calls, pings @here in admin channel, replies in-game
 
 ### Status Channels (`status-channels.js`)

@@ -211,7 +211,7 @@ Supports overnight PvP windows (e.g. `PVP_START_HOUR=22`, `PVP_END_HOUR=6`). The
 | `ENABLE_PVP_SCHEDULER` | `false` | Disabled by default — must opt in |
 | `PVP_START_HOUR` | — | Hour PvP turns ON (0–23, in `PVP_TIMEZONE`) |
 | `PVP_END_HOUR` | — | Hour PvP turns OFF (0–23, in `PVP_TIMEZONE`) |
-| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`) — DST handled automatically |
+| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`) — DST handled automatically. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) on Wikipedia. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | Path to the server settings file on SFTP |
 

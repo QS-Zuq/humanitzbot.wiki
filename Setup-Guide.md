@@ -73,6 +73,7 @@ All major features are **enabled by default**. Set any to `false` to completely 
 | `ENABLE_LOG_WATCHER` | `true` | SFTP log parsing + daily activity threads |
 | `ENABLE_PLAYER_STATS` | `true` | Save-file parsing + stats embed + dropdowns |
 | `ENABLE_PLAYTIME` | `true` | Cumulative playtime tracking |
+| `ENABLE_PVP_SCHEDULER` | `false` | Scheduled PvP toggling with countdown + server restart |
 
 > **Tip:** If you disable `ENABLE_CHAT_RELAY` and `ENABLE_LOG_WATCHER`, you don't need `ADMIN_CHANNEL_ID` at all.
 
@@ -107,6 +108,20 @@ Only apply when `ENABLE_PLAYER_STATS=true`. All are **on by default** (except ra
 | `SHOW_RECIPES` | `true` | Unlocked crafting and building recipes |
 | `SHOW_LORE` | `true` | Lore entry count |
 | `SHOW_CONNECTIONS` | `true` | Connect/disconnect/admin login counts |
+
+#### PvP Scheduler Settings
+
+Only apply when `ENABLE_PVP_SCHEDULER=true`. Both hours must be set for the scheduler to activate.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `PVP_START_HOUR` | — | Hour PvP turns ON (0–23, in `PVP_TIMEZONE`) |
+| `PVP_END_HOUR` | — | Hour PvP turns OFF (0–23, in `PVP_TIMEZONE`) |
+| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`). DST handled automatically. |
+| `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before server restart |
+| `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | SFTP path to the server settings ini file |
+
+> See the [Features → PvP Scheduler](Features#pvp-scheduler) page for a detailed explanation and examples.
 
 #### Channel IDs
 

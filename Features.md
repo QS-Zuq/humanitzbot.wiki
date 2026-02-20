@@ -81,6 +81,20 @@ When the bot detects stat changes between save polls, it posts batched activity 
 
 Controlled by the `ENABLE_KILL_FEED` toggle.
 
+### PvP Kill Feed
+
+When a player deals damage to another player and the victim dies within 60 seconds, the bot attributes the kill and posts a **⚔️ PvP Kill** embed to the daily activity thread showing the killer, victim, and total damage dealt.
+
+Kill attribution works by correlating damage events with death events in the game log. Since HumanitZ doesn't log the cause of death directly, the bot tracks the last player who dealt damage to each victim and checks whether a death occurs within the configurable time window (`PVP_KILL_WINDOW`, default 60s).
+
+PvP kills also:
+- Increment per-player PvP kill/death counters on the player stats embed
+- Display PvP K/D ratio on individual player views
+- Optionally show a "Last 10 PvP Kills" section on the server stats overview (controlled by `SHOW_PVP_KILLS`, default off)
+- Persist to `data/pvp-kills.json` so history survives bot restarts
+
+Controlled by the `ENABLE_PVP_KILL_FEED` toggle.
+
 ---
 
 ## Bidirectional Chat Bridge
@@ -102,6 +116,10 @@ Players typing `!admin` in-game triggers an `@here` ping in the daily chat threa
 
 ![Admin Alert Embed](images/admin-alert.png)
 
+The player receives an in-game confirmation that the alert was sent:
+
+![Admin Alert Confirmation](images/admin-confirm.png)
+
 ---
 
 ## Activity Logging
@@ -112,6 +130,7 @@ Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 1
 
 - 📥 Player connected / 📤 disconnected
 - 💀 Player deaths
+- ⚔️ PvP kills (damage → death attribution)
 - 🔨 Build activity (batched per player, 60s window)
 - 📦 Container looting (batched per looter/owner pair)
 - ⚠️ Raid activity (batched, with destroyed count)
@@ -121,7 +140,7 @@ Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 1
 
 ![Log Events](images/log-events.png)
 
-At day rollover, a **Daily Summary** embed is posted to the main channel with aggregate counts.
+At day rollover, a **Daily Summary** embed is posted to the main channel with aggregate counts (including PvP kills).
 
 ### Event Batching
 Build, loot, and raid events are batched over 60-second windows to reduce Discord spam. Instead of individual messages per item, you get grouped summaries.
@@ -243,9 +262,21 @@ The server will restart twice daily:
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
 
+![PvP ON Countdown — 3 minutes](images/admin-pvp-in-3-mins.png)
+
 ![PvP ON Countdown Warnings](images/admin-pvp-on-alerts.png)
 
-After the restart, PvP is enabled and the server name may show the PvP window if configured:
+After the restart, PvP is enabled:
+
+![PvP Enabled Notification](images/admin-pvp-on.png)
+
+A state-change embed is posted to the daily activity thread:
+
+![PvP Enabled Embed](images/pvp-enabled.png)
+
+When PvP turns OFF, the same countdown sequence runs in reverse:
+
+![PvE Returning — 13 minutes](images/admin-pve-in-13-mins.png)
 
 ---
 

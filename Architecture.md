@@ -12,7 +12,8 @@ humanitzbot/
 ├── data/                     # Runtime data (gitignored)
 │   ├── player-stats.json     # Log-based player stats
 │   ├── playtime.json         # Cumulative playtime records
-│   └── kill-tracker.json     # Persistent all-time kill accumulator
+│   ├── kill-tracker.json     # Persistent all-time kill accumulator
+│   └── pvp-kills.json        # PvP kill history (last 50 kills)
 └── src/
     ├── index.js              # Entry point — starts bot, wires modules
     ├── config.js             # Loads and validates .env configuration
@@ -44,7 +45,7 @@ humanitzbot/
 Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Posts 🟢 **Bot Online** / 🔴 **Bot Offline** notification embeds to the daily activity thread (falls back to admin channel if log watcher is disabled) with active module list and uptime. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
-Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling — no more confusing `=== 'true'` vs `!== 'false'` patterns.
+Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling. Exports timezone-aware date helpers (`getToday()`, `getDateLabel()`, `formatTime()`) that all modules use for consistent daily thread boundaries and displayed times based on `BOT_TIMEZONE`.
 
 ### RCON (`rcon.js`)
 Custom Source RCON client designed for HumanitZ's non-standard response behavior. Features:
@@ -84,7 +85,7 @@ Tracks every log event per-player: deaths, builds (with item breakdown), raids, 
 Session-based playtime tracking. Periodic auto-save with rollback on failure. Peak tracking, ghost entry cleanup, duration formatting.
 
 ### Log Watcher (`log-watcher.js`)
-Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Batches build/loot/raid events to reduce spam.
+Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
 
 ### Save Parser (`save-parser.js`)
 Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, and more. Also parses `Save_ClanData.sav`.

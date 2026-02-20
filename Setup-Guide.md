@@ -60,6 +60,14 @@ RCON_PASSWORD=your_rcon_password
 
 ### Optional Settings
 
+#### Timezone
+
+Controls daily thread boundaries, summaries, and all displayed times across the bot.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `BOT_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/Tallinn`). Falls back to `PVP_TIMEZONE` if set. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). |
+
 #### Feature Toggles — Major Modules
 
 All major features are **enabled by default**. Set any to `false` to completely disable that module at startup.
@@ -94,6 +102,8 @@ Only applies when both `ENABLE_LOG_WATCHER` and `ENABLE_PLAYER_STATS` are `true`
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `ENABLE_KILL_FEED` | `true` | Post kill and survival activity deltas to the daily activity thread |
+| `ENABLE_PVP_KILL_FEED` | `true` | Post PvP kills to the daily activity thread (damage→death attribution) |
+| `PVP_KILL_WINDOW` | `60000` | Milliseconds to attribute a kill after damage (default 60s) |
 
 #### Feature Toggles — Player Stats Sections
 
@@ -102,6 +112,7 @@ Only apply when `ENABLE_PLAYER_STATS=true`. All are **on by default** (except ra
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `SHOW_RAID_STATS` | `false` | Raid stats display (for PVP servers) |
+| `SHOW_PVP_KILLS` | `false` | Show "Last 10 PvP Kills" on the server stats overview embed |
 | `SHOW_VITALS` | `true` | Vitals bars (health, hunger, thirst, etc.) |
 | `SHOW_STATUS_EFFECTS` | `true` | Status effects and body conditions |
 | `SHOW_INVENTORY` | `true` | Inventory, equipment, and quick slots |

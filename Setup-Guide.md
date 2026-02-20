@@ -8,7 +8,7 @@
 4. Under **Privileged Gateway Intents**, enable **Message Content Intent**
 5. Go to **OAuth2 → URL Generator**:
    - Scopes: `bot`, `applications.commands`
-   - Permissions: `Send Messages`, `Embed Links`, `Read Message History`, `Manage Channels`, `Add Reactions`, `Create Public Threads`, `Send Messages in Threads`
+   - Permissions: `View Channels`, `Send Messages`, `Send Messages in Threads`, `Embed Links`, `Read Message History`, `Add Reactions`, `Manage Channels`, `Manage Messages`, `Manage Threads`, `Connect`, `Create Public Threads`, `Mention Everyone`
 6. Copy the generated URL and open it in your browser to invite the bot to your server
 
 ## 2. Get Your Discord IDs

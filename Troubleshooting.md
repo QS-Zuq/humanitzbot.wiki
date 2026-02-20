@@ -55,14 +55,19 @@ The bot requires these Discord permissions:
 
 | Permission | Used By |
 |-----------|---------|
-| Send Messages | Chat relay, log watcher, auto-messages |
+| View Channels | All modules — bot must be able to see channels it operates in |
+| Send Messages | Chat relay, log watcher, server status, player stats, PvP scheduler |
+| Send Messages in Threads | Daily activity threads, chat relay threads |
 | Embed Links | Server status, player stats, all embeds |
-| Read Message History | Chat relay (reads thread messages) |
+| Read Message History | Chat relay thread search, server status + player stats message cleanup |
+| Add Reactions | Chat relay (✅/❌ on outbound admin messages) |
 | Manage Channels | Status voice channel creation/renaming |
-| Connect | Status voice channel (locked, display only) |
-| Create Public Threads | Daily log threads, chat relay threads |
-| Send Messages in Threads | Posting to daily threads |
-| Use Application Commands | Slash command support |
+| Manage Messages | Server status + player stats (deletes old bot messages on startup) |
+| Manage Threads | Chat relay + log watcher (unarchives yesterday's thread on restart) |
+| Connect | Status voice channels (locked, display only) |
+| Create Public Threads | Daily activity threads, chat relay threads |
+| Mention Everyone | Chat relay (!admin alerts send @here ping) |
+| Use Application Commands | Slash command support (user-facing, configure per role) |
 
 ## Environment Variable Reference
 

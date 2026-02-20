@@ -95,7 +95,7 @@ The bot checks dependencies at startup — if a required config value is missing
 | `ENABLE_PLAYER_STATS` | `true` | FTP credentials + `PLAYER_STATS_CHANNEL_ID`. Enhanced when Log Watcher is active (adds kill/survival feed) |
 | `ENABLE_PVP_SCHEDULER` | `false` | FTP credentials + `PVP_START_TIME` + `PVP_END_TIME`. Enhanced when Log Watcher is active |
 
-> **Tip:** If you disable `ENABLE_CHAT_RELAY` and `ENABLE_LOG_WATCHER`, you don't need `ADMIN_CHANNEL_ID` at all.
+> **Tip:** `ADMIN_CHANNEL_ID` is where Bot Online/Offline embeds are posted on startup/shutdown. It's recommended even if you disable Chat Relay and Log Watcher.
 
 #### Feature Toggles — Auto-Message Sub-Features
 
@@ -151,7 +151,7 @@ Only apply when `ENABLE_PVP_SCHEDULER=true`. Both times must be set for the sche
 
 | Setting | Description |
 |---------|-------------|
-| `ADMIN_CHANNEL_ID` | Admin channel for chat relay, log events, `!admin` alerts. Optional if those modules are disabled. |
+| `ADMIN_CHANNEL_ID` | Admin channel for chat relay, log events, `!admin` alerts, and Bot Online/Offline notifications. Recommended even if chat relay is disabled. |
 | `CHAT_CHANNEL_ID` | Separate channel for in-game chat relay (falls back to admin channel) |
 | `SERVER_STATUS_CHANNEL_ID` | Channel for the live server-status embed |
 | `PLAYER_STATS_CHANNEL_ID` | Channel for the player-stats embed + dropdowns |

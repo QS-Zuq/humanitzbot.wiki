@@ -42,7 +42,7 @@ humanitzbot/
 ## Module Reference
 
 ### Entry Point (`index.js`)
-Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the daily activity thread (falls back to admin channel). Handles `uncaughtException` and `unhandledRejection` for crash resilience.
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the admin channel (and the daily activity thread for logging). Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
 Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling. Exports timezone-aware date helpers (`getToday()`, `getDateLabel()`, `formatTime()`) that all modules use for consistent daily thread boundaries and displayed times based on `BOT_TIMEZONE`.
@@ -85,7 +85,7 @@ Tracks every log event per-player: deaths, builds (with item breakdown), raids, 
 Session-based playtime tracking. Periodic auto-save with rollback on failure. Peak tracking (today's peak, all-time peak, unique players today) using timezone-aware date boundaries via `config.getToday()`. Ghost entry cleanup, duration formatting.
 
 ### Log Watcher (`log-watcher.js`)
-Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
+Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Timestamp regexes handle both standard years (`2026`) and comma-separated years (`2,026`) that some HumanitZ server builds produce. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
 
 ### Save Parser (`save-parser.js`)
 Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, and more. Also parses `Save_ClanData.sav`.

@@ -13,7 +13,9 @@
 | **SFTP log watcher not posting events** | Wrong log path, or SFTP credentials invalid | Check `FTP_LOG_PATH` and `FTP_CONNECT_LOG_PATH`. Test with `node setup.js --find`. |
 | **Bot crashes with "Missing token"** | `.env` file missing or `DISCORD_TOKEN` not set | Copy `.env.example` to `.env` and fill in all required values. See the [Setup Guide](Setup-Guide). |
 | **"node: command not found" / wrong Node version on Bisect** | Bisect Hosting startup is using an old or missing Node.js image | Go to **Startup** in the Bisect panel and change the **Docker Image / Node Version** to **Node.js 18+**. The bot requires v18 or higher. |
+| **0 events parsed / all peaks 0 / log watcher sees no events** | HumanitZ timestamp has a comma in the year (e.g. `2,026` instead of `2026`) | Fixed in latest version — `git pull` to get the timestamp regex fix. Set `FIRST_RUN=true` and restart to re-import data. |
 | **Kill Feed / PvP Kill Feed not posting** | Log Watcher is disabled or failed to start | These are sub-features of Log Watcher. Check that `ENABLE_LOG_WATCHER=true`, FTP credentials are set, and `LOG_CHANNEL_ID` is configured. |
+| **Bot Online embed not visible** | `ADMIN_CHANNEL_ID` is not set or the bot lacks **Send Messages** permission in that channel | Ensure `ADMIN_CHANNEL_ID` is set to a valid channel and the bot can send messages there. The embed also appears in the daily activity thread if Log Watcher is active. |
 | **FIRST_RUN keeps re-running** | `.env` is read-only or auto-update failed | Check console for errors writing to `.env`. On Bisect, ensure the file is writable. Manually set `FIRST_RUN=false` if needed. |
 
 ## Debugging Tips

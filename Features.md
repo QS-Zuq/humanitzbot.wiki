@@ -280,7 +280,7 @@ Welcome messages also include dynamic PvP info — returning players see how lon
 
 ## Bot Lifecycle Notifications
 
-The bot posts status embeds to the daily activity thread (falls back to the admin channel if the log watcher is disabled):
+The bot posts status embeds to the admin channel on startup/shutdown (and also logs them to the daily activity thread if Log Watcher is active):
 
 - **🟢 Bot Online** — posted on startup with a dependency-aware module status report:
   - 🟢 **Active** — module started successfully

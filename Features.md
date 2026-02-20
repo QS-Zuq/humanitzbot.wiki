@@ -124,7 +124,7 @@ The player receives an in-game confirmation that the alert was sent:
 
 ## Activity Logging
 
-Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel:
+Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically joined to new threads so they stay visible without manual interaction:
 
 ![Daily Threads](images/daily-threads.png)
 

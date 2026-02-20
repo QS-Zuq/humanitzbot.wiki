@@ -16,6 +16,7 @@
 | **0 events parsed / all peaks 0 / log watcher sees no events** | HumanitZ timestamp has a comma in the year (e.g. `2,026` instead of `2026`) | Fixed in latest version — `git pull` to get the timestamp regex fix. Set `FIRST_RUN=true` and restart to re-import data. |
 | **Kill Feed / PvP Kill Feed not posting** | Log Watcher is disabled or failed to start | These are sub-features of Log Watcher. Check that `ENABLE_LOG_WATCHER=true`, FTP credentials are set, and `LOG_CHANNEL_ID` is configured. |
 | **Bot Online embed not visible** | Log Watcher is inactive AND `ADMIN_CHANNEL_ID` is not set, or the bot lacks **Send Messages** permission | The embed posts to the daily activity thread (visible inline in the log channel) when Log Watcher is active, or falls back to the admin channel. Ensure at least one is configured and the bot has **Send Messages** permission. |
+| **Daily threads keep hiding / collapsing** | Discord auto-hides threads for users who haven't joined them | Set `ADMIN_USER_IDS` in `.env` with the Discord user IDs of admins (comma-separated). The bot will auto-join them to every new daily thread. Existing threads require manually clicking to join. |
 | **FIRST_RUN keeps re-running** | `.env` is read-only or auto-update failed | Check console for errors writing to `.env`. On Bisect, ensure the file is writable. Manually set `FIRST_RUN=false` if needed. |
 
 ## Debugging Tips

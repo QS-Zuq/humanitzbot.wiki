@@ -23,6 +23,7 @@ Enable **Developer Mode** in Discord settings first (User Settings → Advanced 
 | **Server Status Channel ID** | A dedicated channel for the live status embed |
 | **Player Stats Channel ID** | A dedicated channel for the stats embed + dropdowns |
 | **Chat Channel ID** *(optional)* | Separate channel for in-game chat relay. If omitted, chat goes to the admin channel |
+| **Admin User IDs** *(optional)* | Right-click user → Copy User ID. Comma-separated list of admin Discord user IDs to auto-join to daily threads |
 
 ## 3. Get RCON Details
 

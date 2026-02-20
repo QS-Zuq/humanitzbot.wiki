@@ -4,6 +4,18 @@ The `setup.js` script is a standalone CLI tool for first-run data import, file d
 
 ## Usage
 
+### Via FIRST_RUN toggle (recommended for hosted bots)
+
+If you can't run scripts directly (e.g. Bisect Hosting), use the built-in toggle:
+
+1. Set `FIRST_RUN=true` in your `.env`
+2. Start or restart the bot — it runs the full import before starting
+3. Set `FIRST_RUN=false` in `.env` after the first successful start
+
+This runs the same import logic as `node setup.js`.
+
+### Via command line
+
 ```bash
 node setup.js               # Full first-run import (download + parse)
 node setup.js --find         # Explore SFTP directory structure

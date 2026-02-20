@@ -150,8 +150,10 @@ Longer promotional message broadcast (every 45 min default). Also skipped near r
 
 ### Welcome Messages
 When a new player joins:
-- **First-time players:** "Welcome to the server! Type !admin in chat if you need help from an admin. Join our Discord..."
-- **Returning players:** "Welcome back! Your total playtime since [date] is [time]. Type !admin in chat if you need help. Discord..."
+- **First-time players:** "Welcome to the server! PvP starts in Xh Ym (22:00–23:00 Europe/Tallinn). Type !admin in chat if you need help from an admin. Join our Discord..."
+- **Returning players:** "Welcome back! Your total playtime since [date] is [time]. PvP is enabled for Xh Ym (until 23:00 Europe/Tallinn). Type !admin in chat if you need help. Discord..."
+
+When the PvP scheduler is enabled, welcome messages automatically include a dynamic PvP countdown showing either time until PvP starts or time remaining in the current PvP window.
 
 Both messages include a reminder about the `!admin` command so players know how to reach admins in-game.
 
@@ -202,17 +204,26 @@ Automatically toggles PvP on and off at scheduled real-world hours — ideal for
 
 ### Overnight Windows
 
-Supports overnight PvP windows (e.g. `PVP_START_HOUR=22`, `PVP_END_HOUR=6`). The scheduler correctly handles wrap-around.
+Supports overnight PvP windows (e.g. `PVP_START_TIME=22:00`, `PVP_END_TIME=06:00`). The scheduler correctly handles wrap-around.
+
+### Server Name Update
+
+Optionally appends the PvP schedule to your server name during the PvP window. When PvP turns ON, the server name changes to:
+
+`[EU] Howyagarn Newbies - PVE - Low Zombies / Long Seasons - PVP Enabled 22:00-23:00 Europe/Tallinn`
+
+When PvP turns OFF, the original server name is restored. Enable with `PVP_UPDATE_SERVER_NAME=true`.
 
 ### Configuration
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `ENABLE_PVP_SCHEDULER` | `false` | Disabled by default — must opt in |
-| `PVP_START_HOUR` | — | Hour PvP turns ON (0–23, in `PVP_TIMEZONE`) |
-| `PVP_END_HOUR` | — | Hour PvP turns OFF (0–23, in `PVP_TIMEZONE`) |
-| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`) — DST handled automatically. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) on Wikipedia. |
+| `PVP_START_TIME` | — | PvP turns ON (HH:MM format, e.g. `22:00`, `18:30`). Also accepts just the hour: `18` |
+| `PVP_END_TIME` | — | PvP turns OFF (HH:MM format, e.g. `23:00`, `06:00`). Also accepts just the hour: `22` |
+| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/Tallinn`) — DST handled automatically. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) on Wikipedia. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
+| `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | Path to the server settings file on SFTP |
 
 ### Example
@@ -221,10 +232,11 @@ PvP from 6 PM to 10 PM US Eastern time:
 
 ```env
 ENABLE_PVP_SCHEDULER=true
-PVP_START_HOUR=18
-PVP_END_HOUR=22
+PVP_START_TIME=18:00
+PVP_END_TIME=22:00
 PVP_TIMEZONE=America/New_York
 PVP_RESTART_DELAY=10
+PVP_UPDATE_SERVER_NAME=true
 ```
 
 The server will restart twice daily:

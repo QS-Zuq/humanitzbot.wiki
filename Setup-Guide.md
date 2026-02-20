@@ -111,14 +111,15 @@ Only apply when `ENABLE_PLAYER_STATS=true`. All are **on by default** (except ra
 
 #### PvP Scheduler Settings
 
-Only apply when `ENABLE_PVP_SCHEDULER=true`. Both hours must be set for the scheduler to activate.
+Only apply when `ENABLE_PVP_SCHEDULER=true`. Both times must be set for the scheduler to activate.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `PVP_START_HOUR` | — | Hour PvP turns ON (0–23, in `PVP_TIMEZONE`) |
-| `PVP_END_HOUR` | — | Hour PvP turns OFF (0–23, in `PVP_TIMEZONE`) |
-| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/London`). DST handled automatically. |
+| `PVP_START_TIME` | — | PvP turns ON (HH:MM format, e.g. `22:00`, `18:30`). Also accepts just the hour: `18` |
+| `PVP_END_TIME` | — | PvP turns OFF (HH:MM format, e.g. `23:00`, `06:00`). Also accepts just the hour: `22` |
+| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/Tallinn`). DST handled automatically. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before server restart |
+| `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | SFTP path to the server settings ini file |
 
 > See the [Features → PvP Scheduler](Features#pvp-scheduler) page for a detailed explanation and examples.
@@ -164,6 +165,18 @@ npm start
 ```
 
 Slash commands are automatically registered on startup — no need to run `deploy-commands.js` separately.
+
+### First-Run Data Import
+
+If your server has been running and you want to import historical player stats and playtime:
+
+1. Set `FIRST_RUN=true` in your `.env`
+2. Start the bot — it will download logs via SFTP and rebuild `player-stats.json` and `playtime.json` before starting
+3. Set `FIRST_RUN=false` in your `.env` after the first successful start
+
+You can also set `FIRST_RUN=true` at any time to rebuild/repair your data files. Alternatively, run `node setup.js` directly if you have terminal access.
+
+> **Bisect Hosting users:** Since Bisect only runs the main file, use the `FIRST_RUN=true` toggle instead of running `setup.js` directly.
 
 ## Hosting the Bot
 

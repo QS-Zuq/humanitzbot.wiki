@@ -108,6 +108,15 @@ Only apply when `ENABLE_AUTO_MESSAGES=true`.
 | `ENABLE_AUTO_MSG_PROMO` | `true` | Periodic promo message broadcast |
 | `ENABLE_AUTO_MSG_WELCOME` | `true` | Welcome messages on player join |
 
+#### Thread Toggles
+
+Control whether chat and activity log events use daily threads or post directly to the channel.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `USE_CHAT_THREADS` | `true` | Chat relay messages go to daily threads (`💬 Chat Log — 19 Feb 2026`). Set `false` to post directly in the chat/admin channel. |
+| `USE_ACTIVITY_THREADS` | `true` | Activity log events go to daily threads (`Activity Log — 19 Feb 2026`). Set `false` to post directly in the log channel. |
+
 #### Feature Toggles — Kill & Survival Feed
 
 These only work when `ENABLE_LOG_WATCHER` is **active** (not just enabled — it must have started successfully with valid FTP credentials and `LOG_CHANNEL_ID`). If Log Watcher is off, these are auto-skipped (🟡).

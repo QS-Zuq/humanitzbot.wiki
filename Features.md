@@ -46,9 +46,10 @@ A dedicated channel with a persistent embed showing:
 View comprehensive per-player stats including:
 - Character info (gender, starting perk, playtime, sessions, first seen date)
 - Kill breakdown — current life and all-time (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
-- Survival stats (days survived, affliction)
+- Survival stats (days survived, affliction, bites, fish caught)
+- Extended stats — 17 challenge categories (buildings crafted, recipes unlocked, zombies killed, animals killed, players killed, etc.)
 - Vitals bars (health, hunger, thirst, stamina, immunity, battery)
-- Status effects and body conditions
+- Status effects and body conditions (including active affliction name from game data)
 - Damage taken breakdown (by source: Zombie, Wolf, Bear, Player, etc.)
 - Building stats with item breakdown
 - Raid stats (if PVP mode enabled)
@@ -100,10 +101,10 @@ Controlled by the `ENABLE_PVP_KILL_FEED` toggle.
 ## Bidirectional Chat Bridge
 
 ### Discord → Server
-Messages posted in the chat channel (or admin channel if `CHAT_CHANNEL_ID` is not configured) are broadcast in-game as `[Admin]` messages via RCON.
+Messages posted in the chat channel (or admin channel if `CHAT_CHANNEL_ID` is not configured) are broadcast in-game as `[Admin]` messages via RCON, prefixed with `[Discord] DisplayName:` so in-game players see who sent the message.
 
 ### Server → Discord
-In-game chat is polled via `fetchchat` RCON and relayed to a daily thread (`💬 Chat Log — 19 Feb 2026`).
+In-game chat is polled via `fetchchat` RCON and relayed to a daily thread (`💬 Chat Log — 19 Feb 2026`). Threads can be disabled with `USE_CHAT_THREADS=false` to post directly in the channel instead.
 
 Parsed message types:
 - 💬 Player chat messages
@@ -124,7 +125,7 @@ The player receives an in-game confirmation that the alert was sent:
 
 ## Activity Logging
 
-Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically joined to new threads so they stay visible without manual interaction:
+Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads can be disabled with `USE_ACTIVITY_THREADS=false` to post directly in the log channel instead. When enabled, threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically joined to new threads so they stay visible without manual interaction:
 
 ![Daily Threads](images/daily-threads.png)
 
@@ -184,6 +185,7 @@ Custom UE4 GVAS binary parser that reads the dedicated server save file and extr
 
 - Kill stats (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
 - Survival (days survived, affliction)
+- Extended stats (bites, fish caught, 17 challenge categories)
 - Vitals snapshot (health, hunger, thirst, stamina, immunity, battery)
 - Character info (gender, starting perk)
 - Float data (fatigue, infection buildup)
@@ -191,9 +193,21 @@ Custom UE4 GVAS binary parser that reads the dedicated server save file and extr
 - Unlocked recipes (crafting + building)
 - Lore entries collected
 - Player states and body conditions
-- Professions
+- Professions (starting perk mapped to game data names)
 
 Also parses `Save_ClanData.sav` for clan membership and roles.
+
+---
+
+## Game Data Integration
+
+Static game data is extracted from the HumanitZ pak file DataTables and used to enrich embeds:
+
+- **Professions** — 12 starting perks mapped to human-readable names (e.g. perk index 3 → "Mechanic")
+- **Afflictions** — active affliction IDs resolved to display names (e.g. "Flu", "Infected Wound")
+- **Challenges** — 17 challenge categories with progress tracking (buildings crafted, recipes unlocked, zombies killed, etc.)
+- **Skill Effects** — profession abilities and passive bonuses
+- **Loading Tips** — 63 curated gameplay tips (cleaned from raw data)
 
 ---
 

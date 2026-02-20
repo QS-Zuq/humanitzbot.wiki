@@ -28,6 +28,7 @@ humanitzbot/
     ├── log-watcher.js        # SFTP log parser with daily threads
     ├── save-parser.js        # UE4 GVAS binary save file parser
     ├── player-embed.js       # Player stat embed builder
+    ├── game-data.js          # Extracted game data (professions, afflictions, challenges)
     ├── auto-messages.js      # Periodic in-game broadcasts + join welcomes
     ├── pvp-scheduler.js      # Scheduled PvP toggling via SFTP + server restart
     ├── deploy-commands.js    # Manual slash command registration script
@@ -61,7 +62,7 @@ Wraps RCON commands (`info`, `Players`, `admin`, `fetchchat`) into parsed object
 
 ### Chat Relay (`chat-relay.js`)
 - **Inbound:** Polls `fetchchat` via RCON, diffs against previous snapshot, parses HumanitZ markup (`<PN>Name</>`), relays to daily thread
-- **Outbound:** Listens for Discord messages in the chat channel (falls back to admin channel if `CHAT_CHANNEL_ID` is not set), sends as `admin` RCON
+- **Outbound:** Listens for Discord messages in the chat channel (falls back to admin channel if `CHAT_CHANNEL_ID` is not set), sends as `admin` RCON with `[Discord] DisplayName:` prefix so in-game players see who sent the message
 - **!admin:** Detects in-game `!admin` calls, pings @here in the daily chat thread (falls back to admin channel), replies in-game
 - **Thread creation:** Uses starter-message + `startThread()` for inline visibility. Admin users from `ADMIN_USER_IDS` are auto-joined. Falls back to the main channel if thread creation fails, so messages are never silently dropped.
 
@@ -91,10 +92,13 @@ Session-based playtime tracking. Periodic auto-save with rollback on failure. Pe
 Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Daily threads are created by sending a starter embed message in the log channel and then calling `startThread()` on that message — this makes threads appear inline in the channel feed rather than only in the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically added to new threads so they stay visible. Falls back to the main log channel if thread creation fails. Timestamp regexes handle both standard years (`2026`) and comma-separated years (`2,026`) that some HumanitZ server builds produce. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
 
 ### Save Parser (`save-parser.js`)
-Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, and more. Also parses `Save_ClanData.sav`.
+Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, extended stats (bites, fish caught, 17 challenge categories), professions, and more. Also parses `Save_ClanData.sav`.
 
 ### Player Embed (`player-embed.js`)
 Builds detailed Discord embeds for individual player stats. Shared between `/playerstats` command and the persistent dropdown.
+
+### Game Data (`game-data.js`)
+Static game data extracted from the HumanitZ pak file DataTables. Provides human-readable names for professions (12 starting perks), afflictions, skill effects, challenges, and loading tips. Used by save-parser and embed builders to enrich raw save data with proper display names.
 
 ### Auto Messages (`auto-messages.js`)
 Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages.

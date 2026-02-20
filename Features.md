@@ -44,7 +44,7 @@ A dedicated channel with a persistent embed showing:
 
 #### Player Select
 View comprehensive per-player stats including:
-- Character info (gender, starting perk, playtime, sessions)
+- Character info (gender, starting perk, playtime, sessions, first seen date)
 - Kill breakdown — current life and all-time (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
 - Survival stats (days survived, affliction)
 - Vitals bars (health, hunger, thirst, stamina, immunity, battery)
@@ -124,7 +124,7 @@ The player receives an in-game confirmation that the alert was sent:
 
 ## Activity Logging
 
-Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`):
+Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel:
 
 ![Daily Threads](images/daily-threads.png)
 
@@ -280,7 +280,7 @@ Welcome messages also include dynamic PvP info — returning players see how lon
 
 ## Bot Lifecycle Notifications
 
-The bot posts status embeds to the admin channel on startup/shutdown (and also logs them to the daily activity thread if Log Watcher is active):
+The bot posts status embeds on startup/shutdown to the **daily activity thread** (preferred, visible inline in the log channel) or falls back to the admin channel if Log Watcher is not active:
 
 - **🟢 Bot Online** — posted on startup with a dependency-aware module status report:
   - 🟢 **Active** — module started successfully

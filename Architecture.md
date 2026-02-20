@@ -41,7 +41,7 @@ humanitzbot/
 ## Module Reference
 
 ### Entry Point (`index.js`)
-Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Posts 🟢 **Bot Online** / 🔴 **Bot Offline** notification embeds to the admin channel with active module list and uptime. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Posts 🟢 **Bot Online** / 🔴 **Bot Offline** notification embeds to the daily activity thread (falls back to admin channel if log watcher is disabled) with active module list and uptime. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
 Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling — no more confusing `=== 'true'` vs `!== 'false'` patterns.
@@ -61,7 +61,7 @@ Wraps RCON commands (`info`, `Players`, `admin`, `fetchchat`) into parsed object
 ### Chat Relay (`chat-relay.js`)
 - **Inbound:** Polls `fetchchat` via RCON, diffs against previous snapshot, parses HumanitZ markup (`<PN>Name</>`), relays to daily thread
 - **Outbound:** Listens for Discord messages in the chat channel (falls back to admin channel if `CHAT_CHANNEL_ID` is not set), sends as `admin` RCON
-- **!admin:** Detects in-game `!admin` calls, pings @here in admin channel, replies in-game
+- **!admin:** Detects in-game `!admin` calls, pings @here in the daily chat thread (falls back to admin channel), replies in-game
 
 ### Status Channels (`status-channels.js`)
 Creates/manages a locked voice channel showing player count. Handles category creation, permission overrides, and rate-limit-safe renaming.
@@ -71,9 +71,9 @@ Posts and continuously edits a single embed in a dedicated text channel. Combine
 
 ### Player Stats Channel (`player-stats-channel.js`)
 Main data hub. Downloads save files via SFTP, parses them, and merges with log-based stats. Manages:
-- Kill and survival tracker (cumulative across player deaths — kills, headshots, days survived, bites, afflictions, fish caught, etc.)
+- Kill and survival tracker (cumulative across player deaths — kills, headshots, days survived, afflictions, etc.)
 - Kill and survival activity feed (posts batched deltas to daily activity thread)
-- Overview embed with leaderboards (top killers, playtime, survivors, afflicted, fishers, bitten)
+- Overview embed with leaderboards (top killers, playtime, survivors, afflicted)
 - Player select menu (full per-player stats)
 - Clan select menu (aggregated clan stats)
 

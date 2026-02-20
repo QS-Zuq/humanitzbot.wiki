@@ -59,4 +59,4 @@ All of these can be used from Discord via the `/rcon` command, except destructiv
 
 | Command | Description |
 |---------|-------------|
-| `!admin [reason]` | Request admin assistance — triggers an @here ping in the admin Discord channel |
+| `!admin [reason]` | Request admin assistance — triggers an @here ping in the daily chat thread |

@@ -38,8 +38,6 @@ A dedicated channel with a persistent embed showing:
 - Top playtime
 - Longest survivors (days survived, all-time)
 - Most afflicted (all-time)
-- Top fishers (all-time)
-- Most bitten (all-time)
 - Aggregate kill stats, survival stats, and log activity
 
 **Two interactive dropdowns:**
@@ -48,7 +46,7 @@ A dedicated channel with a persistent embed showing:
 View comprehensive per-player stats including:
 - Character info (gender, starting perk, playtime, sessions)
 - Kill breakdown — current life and all-time (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
-- Survival stats (days survived, bites, affliction, fish caught)
+- Survival stats (days survived, affliction)
 - Vitals bars (health, hunger, thirst, stamina, immunity, battery)
 - Status effects and body conditions
 - Damage taken breakdown (by source: Zombie, Wolf, Bear, Player, etc.)
@@ -72,7 +70,7 @@ View aggregated clan stats from in-game clan groups (parsed from `Save_ClanData.
 Kill and survival stats persist across player deaths. HumanitZ resets a player's counters when they die — the bot detects this and banks the previous life's stats into a cumulative total, so leaderboards reflect all-time performance.
 
 Tracked kill stats: zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle.
-Tracked survival stats: days survived, bites, times bitten, afflictions, fish caught, pike caught.
+Tracked survival stats: days survived, afflictions.
 
 ### Kill & Survival Activity Feed
 
@@ -100,7 +98,7 @@ Parsed message types:
 - 💀 Player died
 
 ### !admin Alerts
-Players typing `!admin` in-game triggers an `@here` ping in the admin channel with player name and reason. An in-game acknowledgement is sent back automatically.
+Players typing `!admin` in-game triggers an `@here` ping in the daily chat thread (falls back to the admin channel) with player name and reason. An in-game acknowledgement is sent back automatically.
 
 ![Admin Alert Embed](images/admin-alert.png)
 
@@ -166,7 +164,7 @@ Both messages include a reminder about the `!admin` command so players know how 
 Custom UE4 GVAS binary parser that reads the dedicated server save file and extracts per-player data:
 
 - Kill stats (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
-- Survival (days survived, bites, affliction, fish caught)
+- Survival (days survived, affliction)
 - Vitals snapshot (health, hunger, thirst, stamina, immunity, battery)
 - Character info (gender, starting perk)
 - Float data (fatigue, infection buildup)
@@ -253,7 +251,7 @@ After the restart, PvP is enabled and the server name may show the PvP window if
 
 ## Bot Lifecycle Notifications
 
-The bot posts status embeds to the admin channel:
+The bot posts status embeds to the daily activity thread (falls back to the admin channel if the log watcher is disabled):
 
 - **🟢 Bot Online** — posted on startup, lists all active modules
 - **🔴 Bot Offline** — posted on shutdown (SIGINT, SIGTERM, or uncaught exception), shows uptime and reason

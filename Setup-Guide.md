@@ -184,15 +184,21 @@ The bot needs to run 24/7 to keep the dashboard, chat relay, and status channels
 
 ### Bisect Hosting (Dedicated Bot Hosting)
 
-[Bisect Hosting](https://www.bisecthosting.com/) offers dedicated Discord bot hosting — this is the easiest option if your game server is already hosted there, since the bot can reach RCON and SFTP on the internal network with minimal latency.
+[Bisect Hosting](https://www.bisecthosting.com/) offers dedicated Discord bot hosting with Node.js pre-installed — no need to install Node yourself.
 
-1. Order a **Discord Bot** plan from Bisect Hosting
-2. Upload the project files (or clone from your GitHub repo)
-3. Set the startup command to `node src/index.js`
-4. Configure your `.env` file via the Bisect panel's file manager
-5. For RCON/SFTP host, you can often use `localhost` or the internal IP if the game server is on the same node
+1. Order a **Discord Bot** plan from Bisect Hosting (under "Other Game Hosting" → "Discord Bot")
+2. In the Bisect panel, go to **Startup** and set:
+   - **Docker Image / Node Version**: Select **Node.js 18** or higher (the bot requires 18+)
+   - **Main File**: `src/index.js`
+   - **Additional Node Arguments**: leave blank
+3. Upload the project files via the **File Manager** tab (or use the **Git** tab to clone from your repo)
+4. Create your `.env` file in the root directory via the file manager — paste your configuration (see [Section 5](#5-configure-the-bot) above)
+5. Install dependencies: click **Console** and the panel will run `npm install` automatically on startup
+6. Click **Start** — the bot will install packages and launch
 
-> **Tip:** Hosting the bot on the same provider as your game server reduces latency for RCON commands and SFTP downloads, especially for save file parsing.
+> **Tip:** For RCON/SFTP host, you can often use `localhost` or the internal IP if the game server is on the same Bisect node, which reduces latency.
+
+> **Node.js version:** Bisect's Discord Bot plans come with Node.js pre-installed. You choose the version in the **Startup** tab. Make sure it's set to **v18 or higher** — the bot won't work on older versions.
 
 ### Other Options
 

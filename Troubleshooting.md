@@ -11,6 +11,7 @@
 | **"Unknown interaction" on slash commands** | Commands not registered, or a stale cache | Run `node src/deploy-commands.js` manually, or restart the bot (commands auto-register on startup). Discord may cache old commands for up to 1 hour. |
 | **SFTP log watcher not posting events** | Wrong log path, or SFTP credentials invalid | Check `FTP_LOG_PATH` and `FTP_CONNECT_LOG_PATH`. Test with `node setup.js --find`. |
 | **Bot crashes with "Missing token"** | `.env` file missing or `DISCORD_TOKEN` not set | Copy `.env.example` to `.env` and fill in all required values. See the [Setup Guide](Setup-Guide). |
+| **"node: command not found" / wrong Node version on Bisect** | Bisect Hosting startup is using an old or missing Node.js image | Go to **Startup** in the Bisect panel and change the **Docker Image / Node Version** to **Node.js 18+**. The bot requires v18 or higher. |
 
 ## Debugging Tips
 

@@ -262,21 +262,19 @@ The server will restart twice daily:
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
 
+![PvP ON Countdown — 10 minutes](images/admin-pvp-on.png)
+
 ![PvP ON Countdown — 3 minutes](images/admin-pvp-in-3-mins.png)
 
 ![PvP ON Countdown Warnings](images/admin-pvp-on-alerts.png)
-
-After the restart, PvP is enabled:
-
-![PvP Enabled Notification](images/admin-pvp-on.png)
 
 A state-change embed is posted to the daily activity thread:
 
 ![PvP Enabled Embed](images/pvp-enabled.png)
 
-When PvP turns OFF, the same countdown sequence runs in reverse:
+Welcome messages also include dynamic PvP info — returning players see how long PvP is active:
 
-![PvE Returning — 13 minutes](images/admin-pve-in-13-mins.png)
+![Welcome Back with PvP Countdown](images/admin-pve-in-13-mins.png)
 
 ---
 

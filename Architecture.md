@@ -63,13 +63,13 @@ Wraps RCON commands (`info`, `Players`, `admin`, `fetchchat`) into parsed object
 - **Inbound:** Polls `fetchchat` via RCON, diffs against previous snapshot, parses HumanitZ markup (`<PN>Name</>`), relays to daily thread
 - **Outbound:** Listens for Discord messages in the chat channel (falls back to admin channel if `CHAT_CHANNEL_ID` is not set), sends as `admin` RCON
 - **!admin:** Detects in-game `!admin` calls, pings @here in the daily chat thread (falls back to admin channel), replies in-game
-- **Thread creation:** Uses starter-message + `startThread()` for inline visibility. Admin users from `ADMIN_USER_IDS` are auto-joined.
+- **Thread creation:** Uses starter-message + `startThread()` for inline visibility. Admin users from `ADMIN_USER_IDS` are auto-joined. Falls back to the main channel if thread creation fails, so messages are never silently dropped.
 
 ### Status Channels (`status-channels.js`)
 Creates/manages a locked voice channel showing player count. Handles category creation, permission overrides, and rate-limit-safe renaming.
 
 ### Server Status (`server-status.js`)
-Posts and continuously edits a single embed in a dedicated text channel. Combines server info, player list, playtime leaderboard, activity stats, and peak statistics.
+Posts and continuously edits a single embed in a dedicated text channel. Combines server info, player list, playtime leaderboard, activity stats, and peak statistics. Startup cleanup preserves messages with attached threads (via `hasThread`).
 
 ### Player Stats Channel (`player-stats-channel.js`)
 Main data hub. Downloads save files via SFTP, parses them, and merges with log-based stats. Manages:
@@ -79,6 +79,7 @@ Main data hub. Downloads save files via SFTP, parses them, and merges with log-b
 - Overview embed with leaderboards (top killers, playtime, survivors, afflicted)
 - Player select menu (full per-player stats including First Seen date)
 - Clan select menu (aggregated clan stats)
+- **Startup cleanup** — removes stale bot messages from the channel but preserves any message that has an attached thread (via `hasThread`) so daily thread starters remain visible
 
 ### Player Stats (`player-stats.js`)
 Tracks every log event per-player: deaths, builds (with item breakdown), raids, loot, damage (classified by source), connects, admin access, cheat flags, name changes. Resolves name-only events to SteamIDs via ID map and playtime tracker.
@@ -87,7 +88,7 @@ Tracks every log event per-player: deaths, builds (with item breakdown), raids, 
 Session-based playtime tracking. Periodic auto-save with rollback on failure. Peak tracking (today's peak, all-time peak, unique players today) using timezone-aware date boundaries via `config.getToday()`. Ghost entry cleanup, duration formatting. `getPlaytime()` returns `{ name, totalMs, totalFormatted, sessions, isReturning, firstSeen, lastSeen, lastLogin }` so that downstream modules (e.g. `_resolvePlayer()`) can cross-validate timestamps.
 
 ### Log Watcher (`log-watcher.js`)
-Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Daily threads are created by sending a starter embed message in the log channel and then calling `startThread()` on that message — this makes threads appear inline in the channel feed rather than only in the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically added to new threads so they stay visible. Timestamp regexes handle both standard years (`2026`) and comma-separated years (`2,026`) that some HumanitZ server builds produce. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
+Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Daily threads are created by sending a starter embed message in the log channel and then calling `startThread()` on that message — this makes threads appear inline in the channel feed rather than only in the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically added to new threads so they stay visible. Falls back to the main log channel if thread creation fails. Timestamp regexes handle both standard years (`2026`) and comma-separated years (`2,026`) that some HumanitZ server builds produce. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
 
 ### Save Parser (`save-parser.js`)
 Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, and more. Also parses `Save_ClanData.sav`.

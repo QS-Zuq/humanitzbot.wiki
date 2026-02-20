@@ -282,8 +282,11 @@ Welcome messages also include dynamic PvP info — returning players see how lon
 
 The bot posts status embeds to the daily activity thread (falls back to the admin channel if the log watcher is disabled):
 
-- **🟢 Bot Online** — posted on startup, lists all active modules
-- **🔴 Bot Offline** — posted on shutdown (SIGINT, SIGTERM, or uncaught exception), shows uptime and reason
+- **🟢 Bot Online** — posted on startup with a dependency-aware module status report:
+  - 🟢 **Active** — module started successfully
+  - ⚫ **Disabled** — explicitly set to `false` in `.env`
+  - 🟡 **Skipped** — enabled but missing a required dependency (with the specific reason, e.g. "FTP credentials not set" or "LOG_CHANNEL_ID not set")
+- **🔴 Bot Offline** — posted on shutdown (SIGINT, SIGTERM, or uncaught exception), shows uptime, active module count, and reason
 
-This helps track bot restarts, crashes, and planned maintenance.
+This helps track bot restarts, crashes, planned maintenance, and quickly identify misconfiguration.
 

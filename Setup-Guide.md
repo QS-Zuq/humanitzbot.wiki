@@ -37,8 +37,11 @@ SFTP access is needed for:
 - Activity log parsing (deaths, damage, builds, raids)
 - Playtime tracking (connect/disconnect events)
 - Save file parsing (kill stats, vitals, inventory, clans)
+- PvP scheduler (toggling PvP in GameServerSettings.ini)
 
 Get SFTP credentials from your hosting panel. On Bisect Hosting, use the SFTP tab for host, port, username, and password.
+
+> **You only need the credentials** — the bot auto-discovers all file paths (log, save, settings) on first run via SFTP. Discovered paths are saved back to your `.env` automatically.
 
 ## 5. Configure the Bot
 
@@ -72,16 +75,25 @@ Controls daily thread boundaries, summaries, and all displayed times across the 
 
 All major features are **enabled by default**. Set any to `false` to completely disable that module at startup.
 
-| Setting | Default | Description |
+The bot checks dependencies at startup — if a required config value is missing, the module is automatically **skipped** (shown as 🟡 in the online embed). Disabled modules show as ⚫. No module will crash because another is off.
+
+**Core modules** (no dependencies beyond RCON):
+
+| Setting | Default | Dependencies |
 |---------|---------|-------------|
-| `ENABLE_STATUS_CHANNELS` | `true` | Voice channel player count dashboard |
-| `ENABLE_SERVER_STATUS` | `true` | Live server-status text embed |
-| `ENABLE_CHAT_RELAY` | `true` | Bidirectional chat bridge + `!admin` alerts |
-| `ENABLE_AUTO_MESSAGES` | `true` | All periodic broadcasts + join welcomes |
-| `ENABLE_LOG_WATCHER` | `true` | SFTP log parsing + daily activity threads |
-| `ENABLE_PLAYER_STATS` | `true` | Save-file parsing + stats embed + dropdowns |
-| `ENABLE_PLAYTIME` | `true` | Cumulative playtime tracking |
-| `ENABLE_PVP_SCHEDULER` | `false` | Scheduled PvP toggling with countdown + server restart |
+| `ENABLE_STATUS_CHANNELS` | `true` | None — works with just RCON |
+| `ENABLE_SERVER_STATUS` | `true` | Requires `SERVER_STATUS_CHANNEL_ID` |
+| `ENABLE_CHAT_RELAY` | `true` | Requires `ADMIN_CHANNEL_ID` |
+| `ENABLE_AUTO_MESSAGES` | `true` | None — sub-features controlled separately |
+| `ENABLE_PLAYTIME` | `true` | Always active internally; other modules auto-init if needed |
+
+**FTP-dependent modules** (require `FTP_HOST` + `FTP_USER` + `FTP_PASSWORD`):
+
+| Setting | Default | Dependencies |
+|---------|---------|-------------|
+| `ENABLE_LOG_WATCHER` | `true` | FTP credentials + `LOG_CHANNEL_ID` |
+| `ENABLE_PLAYER_STATS` | `true` | FTP credentials + `PLAYER_STATS_CHANNEL_ID`. Enhanced when Log Watcher is active (adds kill/survival feed) |
+| `ENABLE_PVP_SCHEDULER` | `false` | FTP credentials + `PVP_START_TIME` + `PVP_END_TIME`. Enhanced when Log Watcher is active |
 
 > **Tip:** If you disable `ENABLE_CHAT_RELAY` and `ENABLE_LOG_WATCHER`, you don't need `ADMIN_CHANNEL_ID` at all.
 
@@ -97,7 +109,7 @@ Only apply when `ENABLE_AUTO_MESSAGES=true`.
 
 #### Feature Toggles — Kill & Survival Feed
 
-Only applies when both `ENABLE_LOG_WATCHER` and `ENABLE_PLAYER_STATS` are `true`.
+These only work when `ENABLE_LOG_WATCHER` is **active** (not just enabled — it must have started successfully with valid FTP credentials and `LOG_CHANNEL_ID`). If Log Watcher is off, these are auto-skipped (🟡).
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -179,13 +191,17 @@ Slash commands are automatically registered on startup — no need to run `deplo
 
 ### First-Run Data Import
 
-If your server has been running and you want to import historical player stats and playtime:
+On first start, the bot imports historical player stats and playtime from your server logs:
 
-1. Set `FIRST_RUN=true` in your `.env`
-2. Start the bot — it will download logs via SFTP and rebuild `player-stats.json` and `playtime.json` before starting
-3. Set `FIRST_RUN=false` in your `.env` after the first successful start
+1. Set `FIRST_RUN=true` in your `.env` (this is the default in `.env.example`)
+2. Start the bot — it will:
+   - Connect via SFTP and auto-discover all file paths
+   - Download logs and rebuild `player-stats.json` and `playtime.json`
+   - Save discovered paths back to your `.env`
+   - Automatically set `FIRST_RUN=false` when done
+3. No manual steps needed after the first start
 
-You can also set `FIRST_RUN=true` at any time to rebuild/repair your data files. Alternatively, run `node setup.js` directly if you have terminal access.
+You can set `FIRST_RUN=true` again at any time to rebuild/repair your data files from scratch.
 
 > **Bisect Hosting users:** Since Bisect only runs the main file, use the `FIRST_RUN=true` toggle instead of running `setup.js` directly.
 

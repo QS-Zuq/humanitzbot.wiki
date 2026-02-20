@@ -8,9 +8,13 @@ The `setup.js` script is a standalone CLI tool for first-run data import, file d
 
 If you can't run scripts directly (e.g. Bisect Hosting), use the built-in toggle:
 
-1. Set `FIRST_RUN=true` in your `.env`
-2. Start or restart the bot — it runs the full import before starting
-3. Set `FIRST_RUN=false` in `.env` after the first successful start
+1. Set `FIRST_RUN=true` in your `.env` (this is the default in `.env.example`)
+2. Start the bot — it runs the full import before starting:
+   - Auto-discovers all SFTP file paths (log, save, settings files)
+   - Downloads logs and rebuilds data files
+   - Saves discovered paths back to `.env`
+   - Automatically sets `FIRST_RUN=false` when done
+3. No manual steps needed after the first start
 
 This runs the same import logic as `node setup.js`.
 
@@ -45,19 +49,18 @@ Skips SFTP entirely. Parses files already present in `data/` from a previous dow
 
 ## Prerequisites
 
-Your `.env` must include the SFTP settings:
+Your `.env` must include the SFTP credentials (file paths are auto-discovered):
 
 ```env
 FTP_HOST=your.server.ip
 FTP_PORT=8821
 FTP_USER=your-ftp-user
 FTP_PASSWORD=your-ftp-password
-FTP_LOG_PATH=/HumanitZServer/HMZLog.log
-FTP_CONNECT_LOG_PATH=/HumanitZServer/PlayerConnectedLog.txt
-FTP_ID_MAP_PATH=/HumanitZServer/PlayerIDMapped.txt
 ```
 
-Use `--find` mode if you're unsure of the file paths on your server.
+File paths (`FTP_LOG_PATH`, `FTP_CONNECT_LOG_PATH`, `FTP_ID_MAP_PATH`, `FTP_SAVE_PATH`) are automatically discovered on first run. You only need to set them manually if auto-discovery fails or you want to override the detected paths.
+
+Use `--find` mode if you want to explore the SFTP directory structure manually.
 
 ## Output
 

@@ -5,6 +5,7 @@
 | Problem | Cause | Fix |
 |---------|-------|-----|
 | **Bot starts but no status channels appear** | Bot lacks Manage Channels permission, or `ENABLE_STATUS_CHANNELS=false` | The bot auto-creates the category and voice channel. Grant the bot **Manage Channels** and **Connect** permissions in the server. |
+| **Module shows 🟡 Skipped in online embed** | A required dependency is missing (channel ID, FTP creds, or parent module inactive) | The skip reason is shown in the embed and console log. Set the missing config value and restart. |
 | **RCON connection refused / times out** | Wrong host, port, or password; server firewall blocking the port | Verify `RCON_HOST`, `RCON_PORT`, `RCON_PASSWORD` in `.env`. Ensure the RCON port (default 27015) is open on the server. |
 | **Chat relay shows no messages** | `ADMIN_CHANNEL_ID` not set, or the bot isn't polling yet | Set `ADMIN_CHANNEL_ID` to your relay channel. The relay starts polling once the RCON connection is established. |
 | **Player stats embed is empty** | Save file not accessible via SFTP, or path is wrong | Verify `FTP_*` and `FTP_SAVE_PATH` settings. Use `node setup.js --find` to explore the SFTP directory. |
@@ -12,6 +13,8 @@
 | **SFTP log watcher not posting events** | Wrong log path, or SFTP credentials invalid | Check `FTP_LOG_PATH` and `FTP_CONNECT_LOG_PATH`. Test with `node setup.js --find`. |
 | **Bot crashes with "Missing token"** | `.env` file missing or `DISCORD_TOKEN` not set | Copy `.env.example` to `.env` and fill in all required values. See the [Setup Guide](Setup-Guide). |
 | **"node: command not found" / wrong Node version on Bisect** | Bisect Hosting startup is using an old or missing Node.js image | Go to **Startup** in the Bisect panel and change the **Docker Image / Node Version** to **Node.js 18+**. The bot requires v18 or higher. |
+| **Kill Feed / PvP Kill Feed not posting** | Log Watcher is disabled or failed to start | These are sub-features of Log Watcher. Check that `ENABLE_LOG_WATCHER=true`, FTP credentials are set, and `LOG_CHANNEL_ID` is configured. |
+| **FIRST_RUN keeps re-running** | `.env` is read-only or auto-update failed | Check console for errors writing to `.env`. On Bisect, ensure the file is writable. Manually set `FIRST_RUN=false` if needed. |
 
 ## Debugging Tips
 

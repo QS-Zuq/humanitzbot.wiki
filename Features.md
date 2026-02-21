@@ -1,6 +1,22 @@
 # Features
 
-> **All features are modular.** Every major feature can be independently enabled or disabled via `ENABLE_*` toggles in your `.env` file. See the [Setup Guide](Setup-Guide) for the full toggle reference.
+> **All features are modular.** Every major feature can be independently enabled or disabled via `ENABLE_*` toggles in your `.env` file. See the [Configuration](Configuration) page for the full toggle reference.
+
+---
+
+**Contents**
+- [Live Server Status](#live-server-status)
+- [Player Statistics](#player-statistics)
+- [Bidirectional Chat Bridge](#bidirectional-chat-bridge)
+- [Activity Logging](#activity-logging)
+- [Playtime Tracking](#playtime-tracking)
+- [Auto-Messages](#auto-messages)
+- [Save File Parser](#save-file-parser)
+- [Game Data Integration](#game-data-integration)
+- [PvP Scheduler](#pvp-scheduler)
+- [Bot Lifecycle Notifications](#bot-lifecycle-notifications)
+
+---
 
 ## Live Server Status
 
@@ -24,6 +40,9 @@ A persistent text embed in a dedicated channel that auto-updates every 30 second
 - Top 3 playtime leaderboard
 - Server-wide activity totals (deaths, builds, looted)
 - Today's peak, all-time peak, unique players
+- Visual progress bars for difficulty and day cycle
+
+Sections can be individually toggled via `SHOW_SERVER_SETTINGS`, `SHOW_EXTENDED_SETTINGS`, `SHOW_LOOT_SCARCITY`, `SHOW_WEATHER_ODDS`, `SHOW_SERVER_VERSION`, `SHOW_SERVER_PERFORMANCE`, `SHOW_SERVER_DAY`, and `SHOW_SEASON_PROGRESS`. See [Configuration § Server Status Sections](Configuration#feature-toggles--server-status-sections).
 
 ---
 
@@ -38,6 +57,9 @@ A dedicated channel with a persistent embed showing:
 - Top playtime
 - Longest survivors (days survived, all-time)
 - Most afflicted (all-time)
+- Most bitten (toggleable via `SHOW_MOST_BITTEN`)
+- Most fish caught (toggleable via `SHOW_MOST_FISH`)
+- Weekly leaderboards alongside all-time stats (toggleable via `SHOW_WEEKLY_STATS`, resets on configurable day via `WEEKLY_RESET_DAY`)
 - Aggregate kill stats, survival stats, and log activity
 
 **Two interactive dropdowns:**
@@ -77,8 +99,8 @@ Tracked survival stats: days survived, afflictions.
 
 When the bot detects stat changes between save polls, it posts batched activity embeds to the daily activity thread:
 
-- **Kill Activity** — per-player kill deltas (e.g. "Zuq — +15 kills, +8 headshots")
-- **Survival Activity** — per-player survival deltas (e.g. "Zuq — +3 days survived, 2 afflictions")
+- **Kill Activity** — per-player kill deltas (e.g. "PlayerOne — +15 kills, +8 headshots")
+- **Survival Activity** — per-player survival deltas (e.g. "PlayerOne — +3 days survived, 2 afflictions")
 
 Controlled by the `ENABLE_KILL_FEED` toggle.
 
@@ -146,6 +168,9 @@ At day rollover, a **Daily Summary** embed is posted to the main channel with ag
 ### Event Batching
 Build, loot, and raid events are batched over 60-second windows to reduce Discord spam. Instead of individual messages per item, you get grouped summaries.
 
+### Death Loop Detection
+When a player dies repeatedly in rapid succession (default: 3+ deaths within 60 seconds), the bot collapses the individual death embeds into a single summary embed showing the total count. All deaths are still counted in stats — only Discord embed spam is reduced. Controlled by `ENABLE_DEATH_LOOP_DETECTION`, `DEATH_LOOP_THRESHOLD`, and `DEATH_LOOP_WINDOW`.
+
 ---
 
 ## Playtime Tracking
@@ -176,6 +201,23 @@ When the PvP scheduler is enabled, welcome messages automatically include a dyna
 Both messages include a reminder about the `!admin` command so players know how to reach admins in-game.
 
 ![Welcome Back Message](images/admin-welcome-back.png)
+
+### SFTP Welcome File
+
+When `ENABLE_WELCOME_FILE=true` and SFTP credentials are configured, the bot writes a rich-text `WelcomeMessage.txt` to the game server via SFTP. This is the colored popup players see when they join. The file is written at bot startup and refreshed after each save poll.
+
+The default layout uses compact inline rows with mixed per-line color tags to fit within the game's display limit (~17 lines):
+
+- Server name (ember) and key settings summary (gray)
+- Top 3 survivors with playtime — inline row: `1st Name - time | 2nd Name - time | 3rd Name - time`
+- Top 3 zombie killers — inline row with kill counts
+- Top 3 clans — one line each with member count, kills, and playtime
+- Optional: top fishers, most bitten, PvP killers, weekly highlights (when data exists)
+- Server activity totals, `!admin` reminder, and Discord link
+
+Rank prefixes use ember color, stat values use green, metadata uses gray — with player names in default white. This inline multi-color styling prevents the "wall of green" effect while keeping lines compact.
+
+For custom content, set `WELCOME_FILE_LINES` with pipe-separated lines and placeholders: `{server_name}`, `{day}`, `{season}`, `{weather}`, `{pvp_schedule}`, `{discord_link}`. Game rich text color tags (`<PN>`, `<PR>`, `<SP>`, `<FO>`, `<CL>`) are supported — multiple tags can be used on a single line.
 
 ---
 
@@ -237,6 +279,10 @@ Automatically toggles PvP on and off at scheduled real-world hours — ideal for
 
 Supports overnight PvP windows (e.g. `PVP_START_TIME=22:00`, `PVP_END_TIME=06:00`). The scheduler correctly handles wrap-around.
 
+### Day-of-Week Filtering
+
+Optionally restrict PvP to specific days of the week using `PVP_DAYS`. Accepts short names (`Mon`, `Tue`), full names, or numbers (0=Sun … 6=Sat). When empty, PvP runs every day.
+
 ### Server Name Update
 
 Optionally appends the PvP schedule to your server name during the PvP window. When PvP turns ON, the server name changes to:
@@ -255,11 +301,12 @@ When PvP turns OFF, the original server name is restored. Enable with `PVP_UPDAT
 | `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/Tallinn`) — DST handled automatically. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) on Wikipedia. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
+| `PVP_DAYS` | (empty) | Comma-separated days PvP is active (e.g. `Mon,Wed,Fri`). Empty = every day. |
 | `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | Path to the server settings file on SFTP |
 
 ### Example
 
-PvP from 6 PM to 10 PM US Eastern time:
+PvP from 6 PM to 10 PM US Eastern time, Monday/Wednesday/Friday only:
 
 ```env
 ENABLE_PVP_SCHEDULER=true
@@ -268,11 +315,14 @@ PVP_END_TIME=22:00
 PVP_TIMEZONE=America/New_York
 PVP_RESTART_DELAY=10
 PVP_UPDATE_SERVER_NAME=true
+PVP_DAYS=Mon,Wed,Fri
 ```
 
-The server will restart twice daily:
+The server will restart on PvP days:
 - **5:50 PM ET** — countdown starts, server restarts at 6:00 PM with PvP ON
 - **9:50 PM ET** — countdown starts, server restarts at 10:00 PM with PvP OFF
+
+On non-PvP days, the scheduler does nothing.
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
 

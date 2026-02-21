@@ -12,7 +12,9 @@ A comprehensive Discord bot for HumanitZ dedicated servers. Connects via RCON fo
 
 ## Pages
 
-- **[Setup Guide](Setup-Guide)** — Discord bot creation, RCON/SFTP configuration, hosting (Bisect, VPS, etc.), all `.env` options
+- **[Setup Guide](Setup-Guide)** — Bot creation, credentials, and first run
+- **[Hosting Guide](Hosting)** — Run 24/7 on Bisect, Linux VPS, Windows, macOS, Docker, or PaaS
+- **[Configuration](Configuration)** — Complete `.env` reference — every toggle, interval, and channel ID
 - **[Features](Features)** — Detailed breakdown of every feature and how it works
 - **[Commands](Commands)** — Slash commands and supported RCON commands
 - **[Architecture](Architecture)** — Project structure, data flow, and module reference
@@ -22,9 +24,8 @@ A comprehensive Discord bot for HumanitZ dedicated servers. Connects via RCON fo
 ## Quick Start
 
 ```bash
-cp .env.example .env    # Configure your settings
 npm install
 npm start               # Slash commands register automatically
 ```
 
-See the [Setup Guide](Setup-Guide) for detailed instructions.
+Copy `.env.example` to `.env` first — see the [Setup Guide](Setup-Guide#5-configure-the-bot) for minimum required settings, the [Configuration](Configuration) page for all options, and the [Hosting Guide](Hosting) for platform-specific deployment.

@@ -9,11 +9,17 @@ humanitzbot/
 ├── package.json
 ├── README.md
 ├── setup.js                  # First-run setup, import, and validation utility
-├── data/                     # Runtime data (gitignored)
+├── data/                     # Runtime data (partially gitignored)
 │   ├── player-stats.json     # Log-based player stats
 │   ├── playtime.json         # Cumulative playtime records
 │   ├── kill-tracker.json     # Persistent all-time kill accumulator
-│   └── pvp-kills.json        # PvP kill history (last 50 kills)
+│   ├── pvp-kills.json        # PvP kill history (last 50 kills)
+│   ├── server-settings.json  # Cached server INI (from SFTP)
+│   ├── day-counts.json       # Daily event counters (summary persistence)
+│   ├── dt-*.txt              # Game reference data (git-tracked)
+│   └── game-tables-raw.json  # Raw extracted game tables (git-tracked)
+├── test/                     # Unit tests (node:test)
+│   └── *.test.js             # Test files for all major modules
 └── src/
     ├── index.js              # Entry point — starts bot, wires modules
     ├── config.js             # Loads and validates .env configuration
@@ -101,7 +107,7 @@ Builds detailed Discord embeds for individual player stats. Shared between `/pla
 Static game data extracted from the HumanitZ pak file DataTables. Provides human-readable names for professions (12 starting perks), afflictions, skill effects, challenges, and loading tips. Used by save-parser and embed builders to enrich raw save data with proper display names.
 
 ### Auto Messages (`auto-messages.js`)
-Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages.
+Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages. Exports `buildWelcomeContent()` which generates the rich-text `WelcomeMessage.txt` layout — server info, inline leaderboards (top survivors, killers, clans), PvP schedule, Discord link. Uploads via SFTP at startup and after each save poll. Uses per-line game color tags (`<PR>`, `<SP>`, `<FO>`, `<CL>`) with inline multi-color for rank + stat separation.
 
 ### PvP Scheduler (`pvp-scheduler.js`)
 Toggles PvP on/off at configured real-world hours. Every 60 seconds, checks whether the current time (in the configured IANA timezone) falls inside the PvP window. When a state change is needed, runs a countdown with in-game + Discord warnings (10, 5, 3, 2, 1 min), then downloads `GameServerSettings.ini` via SFTP, toggles the `PVP=` line, uploads the file, and restarts the server. Posts state-change embeds to the daily activity thread. Only updates internal state after a confirmed restart.
@@ -128,8 +134,11 @@ Game Server
     │   (Save file)      (kill-tracker.json)
     │   (ClanData.sav)
     │
-    └── SFTP ──────────> pvp-scheduler.js
-        (Settings.ini)    (PvP toggle + restart)
+    ├── SFTP ──────────> pvp-scheduler.js
+    │   (Settings.ini)    (PvP toggle + restart)
+    │
+    └── SFTP <──────────── auto-messages.js
+        (WelcomeMessage)   (writes rich-text join popup)
 ```
 
 ## Data Files
@@ -139,3 +148,7 @@ Game Server
 | `data/player-stats.json` | All log-derived per-player stats (deaths, builds, raids, damage, etc.) |
 | `data/playtime.json` | Cumulative playtime, session counts, peak stats |
 | `data/kill-tracker.json` | All-time kill and survival accumulator (survives in-game death resets) |
+| `data/pvp-kills.json` | PvP kill history (last 50 kills), created by Log Watcher |
+| `data/server-settings.json` | Cached server INI settings, downloaded from SFTP by Player Stats Channel |
+| `data/day-counts.json` | Daily event counters for daily summary persistence across restarts |
+| `data/welcome-stats.json` | Cached leaderboard data used to build `WelcomeMessage.txt` |

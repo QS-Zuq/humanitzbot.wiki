@@ -1,5 +1,15 @@
 # Troubleshooting
 
+---
+
+**Contents**
+- [Common Issues](#common-issues)
+- [Debugging Tips](#debugging-tips)
+- [Permission Checklist](#permission-checklist)
+- [Environment Variable Reference](#environment-variable-reference)
+
+---
+
 ## Common Issues
 
 | Problem | Cause | Fix |
@@ -11,6 +21,8 @@
 | **Player stats embed is empty** | Save file not accessible via SFTP, or path is wrong | Verify `FTP_*` and `FTP_SAVE_PATH` settings. Use `node setup.js --find` to explore the SFTP directory. |
 | **"Unknown interaction" on slash commands** | Commands not registered, or a stale cache | Run `node src/deploy-commands.js` manually, or restart the bot (commands auto-register on startup). Discord may cache old commands for up to 1 hour. |
 | **SFTP log watcher not posting events** | Wrong log path, or SFTP credentials invalid | Check `FTP_LOG_PATH` and `FTP_CONNECT_LOG_PATH`. Test with `node setup.js --find`. |
+| **SFTP connection refused** | Wrong host, port, or credentials | SFTP creds come from the **game server** panel, not the bot hosting panel. On Bisect: Files tab → SFTP button → popup. Port is usually `2022`, not `22`. See [Setup Guide § SFTP](Setup-Guide#4-get-sftp-details). |
+| **"Can't find .env" on Bisect** | Bisect has no terminal for `cp .env.example .env` | In the Bisect File Manager, create a new file called `.env`, then copy-paste the contents from `.env.example` into it. |
 | **Bot crashes with "Missing token"** | `.env` file missing or `DISCORD_TOKEN` not set | Copy `.env.example` to `.env` and fill in all required values. See the [Setup Guide](Setup-Guide). |
 | **"node: command not found" / wrong Node version on Bisect** | Bisect Hosting startup is using an old or missing Node.js image | Go to **Startup** in the Bisect panel and change the **Docker Image / Node Version** to **Node.js 18+**. The bot requires v18 or higher. |
 | **0 events parsed / all peaks 0 / log watcher sees no events** | HumanitZ timestamp has a comma in the year (e.g. `2,026` instead of `2026`) | Fixed in latest version — `git pull` to get the timestamp regex fix. Set `FIRST_RUN=true` and restart to re-import data. |
@@ -74,4 +86,4 @@ The bot requires these Discord permissions:
 
 ## Environment Variable Reference
 
-See the [Setup Guide](Setup-Guide#environment-variables) for the full list of `.env` variables and their descriptions.
+See the **[Configuration](Configuration)** page for the full list of every `.env` variable, toggle, and interval.

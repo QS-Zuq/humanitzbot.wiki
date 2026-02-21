@@ -2,6 +2,8 @@
 
 The `setup.js` script is a standalone CLI tool for first-run data import, file discovery, and data validation. It downloads server logs via SFTP, parses them, and builds the `data/` files the bot uses at runtime.
 
+> For SFTP credential setup, see [Setup Guide § SFTP Details](Setup-Guide#4-get-sftp-details).
+
 ## Usage
 
 ### Via FIRST_RUN toggle (recommended for hosted bots)
@@ -21,10 +23,18 @@ This runs the same import logic as `node setup.js`.
 ### Via command line
 
 ```bash
+npm run setup               # Full first-run import (download + parse)
+npm run setup:find          # Explore SFTP directory structure
+npm run setup:validate      # Download and compare against existing data
+npm run setup:local         # Use previously downloaded files (skip SFTP)
+```
+
+Or equivalently with `node`:
+
+```bash
 node setup.js               # Full first-run import (download + parse)
 node setup.js --find         # Explore SFTP directory structure
 node setup.js --validate     # Download and compare against existing data
-node setup.js --fix          # Same as default — re-download and rebuild
 node setup.js --local        # Use previously downloaded files (skip SFTP)
 ```
 

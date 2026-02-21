@@ -1,5 +1,14 @@
 # Commands
 
+---
+
+**Contents**
+- [Slash Commands](#slash-commands)
+- [Supported RCON Commands](#supported-rcon-commands)
+- [In-Game Commands](#in-game-commands)
+
+---
+
 ## Slash Commands
 
 | Command | Description |
@@ -11,16 +20,16 @@
 | `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
 
 ### /server
-Queries RCON `info` and `Players` commands. Shows all key:value fields returned by the server plus the online player count.
+Queries RCON `info` and `Players` commands. Shows all key:value fields returned by the server plus the online player count. If the bot has downloaded server settings via SFTP, parsed settings (from `GameServerSettings.ini`) are also shown. A random gameplay loading tip appears in the embed footer.
 
 ### /players
 Lists all currently connected players with their playtime. Chunks into multiple fields if the list exceeds Discord's embed limits.
 
 ### /playtime
-Without arguments, shows a top-20 leaderboard sorted by total playtime. With a player name, shows that player's total playtime, session count, and Steam ID.
+Without arguments, shows a top-20 leaderboard sorted by total playtime. With a player name, shows that player's total playtime, session count, and Steam ID. Player lookup uses **partial name matching** — searching "alex" will find "Alexander".
 
 ### /playerstats
-Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdown to select individual players. Selecting a player shows their full stats from the log data. The dropdown has a 2-minute timeout.
+Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdown to select individual players. Selecting a player shows their full stats from the **log data** (not the save file — for full merged stats, use the persistent player-stats channel dropdown instead). The dropdown has a 2-minute timeout.
 
 ### /rcon
 Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).

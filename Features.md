@@ -200,11 +200,11 @@ When the PvP scheduler is enabled, welcome messages automatically include a dyna
 
 Both messages include a reminder about the `!admin` command so players know how to reach admins in-game.
 
-![Welcome Back Message](images/admin-welcome-back.png)
-
 ### SFTP Welcome File
 
 When `ENABLE_WELCOME_FILE=true` and SFTP credentials are configured, the bot writes a rich-text `WelcomeMessage.txt` to the game server via SFTP. This is the colored popup players see when they join. The file is written at bot startup and refreshed after each save poll.
+
+![Welcome Message Popup](images/admin-welcome-back.png)
 
 The default layout uses compact inline rows with mixed per-line color tags to fit within the game's display limit (~17 lines):
 

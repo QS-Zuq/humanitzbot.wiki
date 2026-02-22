@@ -18,6 +18,7 @@
 | `/playtime [player]` | Playtime leaderboard, or look up a specific player by name |
 | `/playerstats` | Player activity stats overview with interactive dropdown |
 | `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
+| `/qspanel <subcommand>` | Server admin panel — power, console, backups, status (Admin only) |
 | `/threads rebuild` | Rebuild daily activity summary threads from full log history (Admin only) |
 
 ### /server
@@ -41,6 +42,24 @@ Sends any raw RCON command and returns the response. Admin-only (requires Admini
 Downloads the full game log from SFTP and creates one daily activity summary thread per day in the log channel. Useful for rebuilding thread history after a bot migration or data loss. Admin-only (requires Administrator permission). Requires SFTP credentials and `LOG_CHANNEL_ID` to be set.
 
 > **Note:** Chat threads cannot be rebuilt because chat is polled in real-time via RCON and no historical chat data is stored.
+
+### /qspanel
+Server admin panel via Pterodactyl API. Requires `PANEL_SERVER_URL` and `PANEL_API_KEY` to be configured. Admin-only (requires Administrator permission).
+
+| Subcommand | Description |
+|------------|-------------|
+| `status` | Server power state, CPU/RAM/disk usage, host details |
+| `start` | Start the game server |
+| `stop` | Gracefully stop the game server |
+| `restart` | Restart the game server |
+| `kill` | Force-kill the server process (emergency only) |
+| `console <command>` | Send a console command via the hosting panel |
+| `backups` | List server backups with sizes and dates |
+| `backup-create [name]` | Create a new server backup |
+| `backup-delete <uuid>` | Delete a backup by its UUID |
+| `schedules` | List panel schedules (auto-restart, backups, etc.) |
+
+> **Note:** For day-to-day server management, the persistent [Admin Panel Channel](Features#admin-panel-channel) provides a better experience with buttons and live-updating embeds.
 
 ---
 

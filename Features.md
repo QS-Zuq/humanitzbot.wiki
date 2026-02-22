@@ -4,7 +4,39 @@
 
 ---
 
+## Feature Availability by Setup
+
+Not all features need all credentials. This table shows exactly what each feature requires.
+
+| Feature | Requires |
+|---------|----------|
+| **Admin Panel** — bot controls, env editor | Discord token only |
+| **Voice Channel Dashboard** | Discord + RCON |
+| **Server Status Embed** | Discord + RCON |
+| **Chat Bridge** (Discord ↔ Game) | Discord + RCON |
+| **Auto-Messages** (welcome, broadcasts) | Discord + RCON |
+| `/server`, `/players` commands | Discord + RCON |
+| **Multi-Server** | Discord + RCON per server |
+| **Activity Logging** (daily threads) | Discord + RCON + SFTP |
+| **Playtime Tracking** | Discord + SFTP |
+| **Player Statistics** (log-based) | Discord + SFTP |
+| **Player Statistics** (full save data) | Discord + SFTP |
+| **Clan Stats** | Discord + SFTP |
+| **Kill & Survival Tracker** | Discord + SFTP |
+| **PvP Kill Feed** | Discord + RCON + SFTP |
+| **PvP Scheduler** | Discord + RCON + SFTP |
+| **Welcome File** (server join popup) | Discord + SFTP |
+| **Admin Panel** — game settings editor | Discord + SFTP |
+| `/playtime`, `/playerstats` commands | Discord + SFTP |
+| **Admin Panel** — power, backups, resources | Discord + Panel API |
+| `/qspanel` command | Discord + Panel API |
+
+> **Discord token is always required.** RCON gives live server queries and in-game messaging. SFTP gives log parsing, save file analysis, and file editing. Panel API gives Pterodactyl hosting control. Each additional multi-server instance needs its own RCON credentials; SFTP is optional per-server.
+
+---
+
 **Contents**
+- [Feature Availability by Setup](#feature-availability-by-setup)
 - [Live Server Status](#live-server-status)
 - [Player Statistics](#player-statistics)
 - [Bidirectional Chat Bridge](#bidirectional-chat-bridge)
@@ -14,6 +46,8 @@
 - [Save File Parser](#save-file-parser)
 - [Game Data Integration](#game-data-integration)
 - [PvP Scheduler](#pvp-scheduler)
+- [Admin Panel Channel](#admin-panel-channel)
+- [Multi-Server Support](#multi-server-support)
 - [Bot Lifecycle Notifications](#bot-lifecycle-notifications)
 
 ---
@@ -35,14 +69,22 @@ The channel is automatically created and updated. No one can join it — it's pu
 
 A persistent text embed in a dedicated channel that auto-updates every 30 seconds:
 
-- Player count, time, season, weather
+- Server name, player count, time, season, weather (with emoji indicators)
+- Direct-connect address (`host:GAME_PORT`) when `GAME_PORT` is set
 - List of online players
 - Top 3 playtime leaderboard
 - Server-wide activity totals (deaths, builds, looted)
 - Today's peak, all-time peak, unique players
-- Visual progress bars for difficulty and day cycle
+- Parsed server settings grid (general, time, zombies, items, bandits, companions, building, vehicles, animals)
+- Loot scarcity and weather odds breakdowns
+- Host resource monitoring (CPU, RAM, disk with progress bars) from Pterodactyl API or SSH
+- Server version, performance (FPS + AI), and season progress
 
-Sections can be individually toggled via `SHOW_SERVER_SETTINGS`, `SHOW_EXTENDED_SETTINGS`, `SHOW_LOOT_SCARCITY`, `SHOW_WEATHER_ODDS`, `SHOW_SERVER_VERSION`, `SHOW_SERVER_PERFORMANCE`, `SHOW_SERVER_DAY`, and `SHOW_SEASON_PROGRESS`. See [Configuration § Server Status Sections](Configuration#feature-toggles--server-status-sections).
+**Offline detection:** When RCON is unreachable, the embed switches to a red "offline" state showing the last-known data and time since offline. State is persisted across bot restarts.
+
+**Content-hash dedup:** The embed only updates when content actually changes, reducing Discord API calls.
+
+Sections can be individually toggled via `SHOW_SERVER_SETTINGS`, `SHOW_EXTENDED_SETTINGS`, `SHOW_HOST_RESOURCES`, `SHOW_LOOT_SCARCITY`, `SHOW_WEATHER_ODDS`, `SHOW_SERVER_VERSION`, `SHOW_SERVER_PERFORMANCE`, `SHOW_SERVER_DAY`, and `SHOW_SEASON_PROGRESS`. See [Configuration § Server Status Sections](Configuration#feature-toggles--server-status-sections).
 
 ---
 
@@ -81,6 +123,8 @@ View comprehensive per-player stats including:
 - Connection history and admin access
 - Anti-cheat flags (admin-only)
 - Name change history
+
+> **Admin-only sections:** Individual sections (vitals, inventory, status effects, recipes, lore, connections, raid stats) can be restricted to users with `ADMIN_VIEW_PERMISSIONS` using `*_ADMIN_ONLY` toggles (e.g. `SHOW_VITALS_ADMIN_ONLY=true`). See [Configuration § Player Stats Sections](Configuration#feature-toggles--player-stats-sections).
 
 #### Clan Select
 View aggregated clan stats from in-game clan groups (parsed from `Save_ClanData.sav`):
@@ -147,7 +191,7 @@ The player receives an in-game confirmation that the alert was sent:
 
 ## Activity Logging
 
-Server logs are parsed via SFTP and posted to daily threads (`Activity Log — 19 Feb 2026`). Threads can be disabled with `USE_ACTIVITY_THREADS=false` to post directly in the log channel instead. When enabled, threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically joined to new threads so they stay visible without manual interaction:
+Server logs are parsed via SFTP and posted to daily threads (`📋 Activity Log — 19 Feb 2026 [ServerName]`). When `SERVER_NAME` is set (or `name` in `servers.json` for multi-server instances), the server name appears in brackets in both thread titles and daily summaries to distinguish servers sharing a channel. Threads can be disabled with `USE_ACTIVITY_THREADS=false` to post directly in the log channel instead. When enabled, threads are created from a starter embed in the log channel, so they appear **inline in the channel feed** rather than hidden behind the threads panel. Admin users listed in `ADMIN_USER_IDS` (and members of `ADMIN_ROLE_IDS` roles) are automatically joined to new threads so they stay visible without manual interaction:
 
 ![Daily Threads](images/daily-threads.png)
 
@@ -291,13 +335,30 @@ Optionally appends the PvP schedule to your server name during the PvP window. W
 
 When PvP turns OFF, the original server name is restored. Enable with `PVP_UPDATE_SERVER_NAME=true`.
 
+### Per-Day Hour Overrides
+
+Different days can have different PvP windows. Set `PVP_HOURS_MON` through `PVP_HOURS_SUN` using `HH:MM-HH:MM` format. Days without an override fall back to the global `PVP_START_TIME` / `PVP_END_TIME`.
+
+| Setting | Format | Example |
+|---------|--------|---------|
+| `PVP_HOURS_MON` | `HH:MM-HH:MM` | `18:00-22:00` |
+| `PVP_HOURS_TUE` | `HH:MM-HH:MM` | `18:00-22:00` |
+| `PVP_HOURS_WED` | `HH:MM-HH:MM` | `18:00-22:00` |
+| `PVP_HOURS_THU` | `HH:MM-HH:MM` | `18:00-22:00` |
+| `PVP_HOURS_FRI` | `HH:MM-HH:MM` | `20:00-02:00` |
+| `PVP_HOURS_SAT` | `HH:MM-HH:MM` | `14:00-02:00` |
+| `PVP_HOURS_SUN` | `HH:MM-HH:MM` | `14:00-22:00` |
+
+Overnight windows work — `20:00-02:00` means PvP from 8 PM Friday to 2 AM Saturday.
+
 ### Configuration
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `ENABLE_PVP_SCHEDULER` | `false` | Disabled by default — must opt in |
-| `PVP_START_TIME` | — | PvP turns ON (HH:MM format, e.g. `22:00`, `18:30`). Also accepts just the hour: `18` |
-| `PVP_END_TIME` | — | PvP turns OFF (HH:MM format, e.g. `23:00`, `06:00`). Also accepts just the hour: `22` |
+| `PVP_START_TIME` | — | Default PvP start (HH:MM format, e.g. `22:00`, `18:30`). Also accepts just the hour: `18` |
+| `PVP_END_TIME` | — | Default PvP end (HH:MM format, e.g. `23:00`, `06:00`). Also accepts just the hour: `22` |
+| `PVP_HOURS_MON`–`SUN` | (empty) | Per-day override in `HH:MM-HH:MM` format. Overrides start/end for that day. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `PVP_DAYS` | (empty) | Comma-separated days PvP is active (e.g. `Mon,Wed,Fri`). Empty = every day. |
@@ -305,9 +366,9 @@ When PvP turns OFF, the original server name is restored. Enable with `PVP_UPDAT
 
 The PvP scheduler uses `BOT_TIMEZONE` for all time calculations. DST is handled automatically.
 
-### Example
+### Examples
 
-PvP from 6 PM to 10 PM US Eastern time, Monday/Wednesday/Friday only:
+**Same hours every day (Mon/Wed/Fri only):**
 
 ```env
 ENABLE_PVP_SCHEDULER=true
@@ -324,6 +385,23 @@ The server will restart on PvP days:
 - **9:50 PM ET** — countdown starts, server restarts at 10:00 PM with PvP OFF
 
 On non-PvP days, the scheduler does nothing.
+
+**Extended weekend hours with per-day overrides:**
+
+```env
+ENABLE_PVP_SCHEDULER=true
+PVP_START_TIME=18:00
+PVP_END_TIME=22:00
+BOT_TIMEZONE=Europe/London
+PVP_HOURS_FRI=20:00-02:00
+PVP_HOURS_SAT=14:00-02:00
+PVP_HOURS_SUN=14:00-22:00
+```
+
+- Mon–Thu: PvP 18:00–22:00 (global default)
+- Fri: PvP 20:00–02:00 (overnight into Saturday)
+- Sat: PvP 14:00–02:00 (overnight into Sunday)
+- Sun: PvP 14:00–22:00
 
 Players see in-game warnings: *"Server restart in 10 minutes — PvP turning ON"*, then *5 min*, *3 min*, *2 min*, *1 min*.
 
@@ -343,15 +421,111 @@ Welcome messages also include dynamic PvP info — returning players see how lon
 
 ---
 
+## Admin Panel Channel
+
+A dedicated Discord channel providing a two-embed admin dashboard. Requires `PANEL_CHANNEL_ID`.
+
+### Bot Controls Embed (top)
+
+Always shown when `PANEL_CHANNEL_ID` is set:
+
+- **Bot status** — uptime, active module count, Node.js version
+- **Env config editor** — dropdown to select a config category (Server Status, Chat Relay, PvP Scheduler, etc.), opens a modal with the current values, writes changes to `.env` and live-applies them
+- **Restart Bot** button — graceful restart with confirmation
+- **Add Server** button — add additional game server instances (see [Multi-Server Support](#multi-server-support))
+
+### Game Server Panel Embed (bottom)
+
+Only shown when Pterodactyl panel API is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`):
+
+- **Live server state** (Running / Starting / Stopping / Offline) with color-coded display
+- **Resource monitoring** — CPU, RAM, disk usage with visual progress bars and uptime
+- **Power buttons** — Start, Stop, Restart, Backup, Kill (with confirmation modals where destructive)
+- **Backup management** — list recent backups, create new backups, delete/restore
+- **Schedule display** — shows configured panel schedules (restarts, backups)
+- **Welcome Message** button — edit the server join popup (`WelcomeMessage.txt`) directly from Discord
+- **Broadcasts** button — compose and send one-off in-game messages via RCON
+- **Game Settings** dropdown — edit `GameServerSettings.ini` values via modal (requires SFTP)
+
+When no Pterodactyl panel is configured but SFTP is available, a **Primary Server** embed is shown instead with the Welcome Message, Broadcasts, and Game Settings controls.
+
+### Per-Server Managed Embeds
+
+Each additional server added via [Multi-Server Support](#multi-server-support) gets its own embed in the panel channel showing:
+
+- Server name, RCON/SFTP status, module status
+- Current channels assignment
+- Auto-messages configuration (welcome, broadcasts, link/promo toggles)
+- Edit, Remove, Channels, SFTP, Welcome, Broadcasts, Auto Messages, Game Settings buttons
+
+All server-specific controls live on the server's own embed — not the bot-level controls.
+
+### Configuration
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `PANEL_CHANNEL_ID` | — | Discord channel ID for the admin panel |
+| `PANEL_SERVER_URL` | — | Full Pterodactyl server URL (e.g. `https://games.bisecthosting.com/server/abc123`) |
+| `PANEL_API_KEY` | — | Pterodactyl client API key |
+| `ENABLE_GAME_SETTINGS_EDITOR` | `true` | Show game settings edit button (requires SFTP) |
+| `RESOURCE_CACHE_TTL` | `30000` | How often to refresh resource stats (ms) |
+
+The panel channel is admin-only — interactions check against `ADMIN_USER_IDS`.
+
+---
+
+## Multi-Server Support
+
+Manage multiple HumanitZ game servers from a single Discord bot instance.
+
+### How It Works
+
+The primary server is always configured via `.env`. Additional servers can be added through the panel channel using:
+
+1. **Add Server** button — opens a modal for the server name, RCON host/port/password, and optionally SFTP credentials
+2. Each additional server gets its own isolated instances of all modules (RCON, PlayerStats, PlaytimeTracker, LogWatcher, ChatRelay, etc.)
+3. Server configs are stored in `data/servers.json`
+4. Each server's runtime data is stored in `data/servers/<server-id>/`
+
+### Server Management
+
+From the panel channel, each server gets its own embed with buttons to:
+
+- **Edit server** — modify name, RCON credentials
+- **Channels** — assign Discord channels (status, stats, log, chat, admin)
+- **SFTP** — configure SFTP credentials and auto-discover game file paths
+- **Auto Messages** — per-server welcome message, link/promo broadcast toggles and custom text
+- **Welcome / Broadcasts / Game Settings** — edit server-specific content via modals
+- **Remove server** — delete a server configuration (with confirmation)
+
+### Data Isolation
+
+Each additional server maintains completely separate:
+- Player stats (`data/servers/<id>/player-stats.json`)
+- Playtime data (`data/servers/<id>/playtime.json`)
+- Kill tracker data
+- Log offsets and day counts
+- Server settings cache
+- Welcome stats cache
+- RCON connections
+- Discord channel assignments
+
+### Interaction Routing
+
+When multiple servers share a Discord channel, select menu interactions (player dropdown, clan dropdown) are routed to the correct server using server-scoped custom IDs. Each server's dropdown will always query that server's data regardless of channel sharing.
+
+---
+
 ## Bot Lifecycle Notifications
 
-The bot posts status embeds on startup/shutdown to the **daily activity thread** (preferred, visible inline in the log channel) or falls back to the admin channel if Log Watcher is not active:
+The bot posts status embeds on startup/shutdown to the **admin channel**:
 
 - **🟢 Bot Online** — posted on startup with a dependency-aware module status report:
   - 🟢 **Active** — module started successfully
   - ⚫ **Disabled** — explicitly set to `false` in `.env`
   - 🟡 **Skipped** — enabled but missing a required dependency (with the specific reason, e.g. "FTP credentials not set" or "LOG_CHANNEL_ID not set")
-- **🔴 Bot Offline** — posted on shutdown (SIGINT, SIGTERM, or uncaught exception), shows uptime, active module count, and reason
+- **🔴 Bot Offline** — posted on graceful shutdown (SIGINT, SIGTERM), shows uptime, active module count, and reason
+- **🔴 Unexpected Shutdown** — if the bot detects it was not cleanly shut down (via a running-flag file), it posts a crash notification on the next startup with the last-known uptime
 
 This helps track bot restarts, crashes, planned maintenance, and quickly identify misconfiguration.
 

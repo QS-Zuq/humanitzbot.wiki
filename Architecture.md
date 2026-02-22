@@ -37,6 +37,10 @@ humanitzbot/
     ├── game-data.js          # Extracted game data (professions, afflictions, challenges)
     ├── auto-messages.js      # Periodic in-game broadcasts + join welcomes
     ├── pvp-scheduler.js      # Scheduled PvP toggling via SFTP + server restart
+    ├── panel-channel.js      # Two-embed admin dashboard (bot controls + server panel)
+    ├── panel-api.js          # Pterodactyl Panel API client (power, backups, resources)
+    ├── server-resources.js   # CPU/RAM/disk monitoring (Pterodactyl or SSH backend)
+    ├── multi-server.js       # Multi-server manager (additional server instances)
     ├── deploy-commands.js    # Manual slash command registration script
     └── commands/
         ├── server.js         # /server
@@ -44,6 +48,7 @@ humanitzbot/
         ├── playtime.js       # /playtime
         ├── playerstats.js    # /playerstats
         ├── rcon.js           # /rcon (admin only)
+        ├── panel.js          # /panel (admin only)
         └── threads.js        # /threads (admin only)
 ```
 
@@ -111,7 +116,19 @@ Static game data extracted from the HumanitZ pak file DataTables. Provides human
 Periodic broadcasts (Discord link, promo) and join detection. Compares current player list against previous snapshot. Anti-spam cooldown prevents stacking welcome + broadcast messages. Exports `buildWelcomeContent()` which generates the rich-text `WelcomeMessage.txt` layout — server info, inline leaderboards (top survivors, killers, clans), PvP schedule, Discord link. Uploads via SFTP at startup and after each save poll. Uses per-line game color tags (`<PR>`, `<SP>`, `<FO>`, `<CL>`) with inline multi-color for rank + stat separation.
 
 ### PvP Scheduler (`pvp-scheduler.js`)
-Toggles PvP on/off at configured real-world hours. Every 60 seconds, checks whether the current time (in the configured IANA timezone) falls inside the PvP window. When a state change is needed, runs a countdown with in-game + Discord warnings (10, 5, 3, 2, 1 min), then downloads `GameServerSettings.ini` via SFTP, toggles the `PVP=` line, uploads the file, and restarts the server. Posts state-change embeds to the daily activity thread. Only updates internal state after a confirmed restart.
+Toggles PvP on/off at configured real-world hours. Every 60 seconds, checks whether the current time (in the configured IANA timezone) falls inside the PvP window. Supports per-day hour overrides (`PVP_HOURS_MON`–`SUN`) so different days can have different PvP windows, with global `PVP_START_TIME`/`PVP_END_TIME` as fallback. Overnight windows are handled correctly across day boundaries. When a state change is needed, runs a countdown with in-game + Discord warnings (10, 5, 3, 2, 1 min), then downloads `GameServerSettings.ini` via SFTP, toggles the `PVP=` line, uploads the file, and restarts the server. Posts state-change embeds to the daily activity thread. Only updates internal state after a confirmed restart.
+
+### Panel Channel (`panel-channel.js`)
+Two-embed admin dashboard in a dedicated Discord channel. The top embed (Bot Controls) shows bot status, uptime, and module report, with buttons for environment config editing (select category → modal → write `.env` + live apply), game settings editing (SFTP-based `GameServerSettings.ini`), welcome message editing, broadcast messages, and bot restart. The bottom embed (Game Server Panel) is shown when Pterodactyl panel API is configured, displaying live server state, resource usage (CPU/RAM/disk with progress bars), power control buttons (start/stop/restart/backup/kill), backup management, and panel schedules. All interactions are admin-only (checked against `ADMIN_USER_IDS`). Env writes use a mutex lock and sanitize values to prevent injection.
+
+### Panel API (`panel-api.js`)
+Pterodactyl Panel API client singleton. Parses `PANEL_SERVER_URL` to extract the API base URL and server identifier. Provides methods for server resources (CPU, RAM, disk, uptime, state), power management (start, stop, restart, kill), console commands, backup management (list, create, delete, download URL), file access (read, write, list), and server details. All methods return null or throw when panel is not configured. Works with any Pterodactyl-based host (BisectHosting, Bloom.host, etc.).
+
+### Server Resources (`server-resources.js`)
+CPU, RAM, and disk monitoring singleton with two backends: Pterodactyl API (via `panel-api.js`) and SSH shell (reuses FTP credentials). `getResources()` returns `{ cpu, memUsed, memTotal, memPercent, diskUsed, diskTotal, diskPercent, uptime, source }`. Values are cached for `RESOURCE_CACHE_TTL` ms (default 30s). Exports `formatBytes()` and `formatUptime()` helpers used by the panel channel.
+
+### Multi-Server Manager (`multi-server.js`)
+Manages additional game server instances beyond the primary `.env`-configured server. Each extra server gets its own isolated RconManager, PlayerStats, PlaytimeTracker, and all other module instances. Server configs are stored in `data/servers.json`. Per-server data lives in `data/servers/<server-id>/`. Provides `loadServers()`, `saveServers()`, and a `MultiServerManager` class that handles lifecycle (start/stop) and interaction routing for all additional servers.
 
 ### Deploy Commands (`deploy-commands.js`)
 Standalone script for registering slash commands. Not needed in normal operation (commands auto-register on startup), but available for manual use.
@@ -138,8 +155,15 @@ Game Server
     ├── SFTP ──────────> pvp-scheduler.js
     │   (Settings.ini)    (PvP toggle + restart)
     │
-    └── SFTP <──────────── auto-messages.js
-        (WelcomeMessage)   (writes rich-text join popup)
+    ├── SFTP <──────────── auto-messages.js
+    │   (WelcomeMessage)   (writes rich-text join popup)
+    │
+    ├── Panel API ─────> panel-api.js ────────────────> panel-channel.js
+    │   (Pterodactyl)     (power, backups, resources)   (admin dashboard)
+    │                                                   server-resources.js
+    │
+    └── Multi-Server ──> multi-server.js ─────────────> Isolated per-server
+        (servers.json)    (additional instances)          module instances
 ```
 
 ## Data Files
@@ -153,3 +177,5 @@ Game Server
 | `data/server-settings.json` | Cached server INI settings, downloaded from SFTP by Player Stats Channel |
 | `data/day-counts.json` | Daily event counters for daily summary persistence across restarts |
 | `data/welcome-stats.json` | Cached leaderboard data used to build `WelcomeMessage.txt` |
+| `data/servers.json` | Multi-server configurations (additional server RCON/SFTP/channel settings) |
+| `data/servers/<id>/` | Per-server isolated data (player-stats, playtime, kill-tracker, etc.) |

@@ -52,12 +52,7 @@ Enable **Developer Mode** in Discord settings first (User Settings → Advanced 
 
 <details><summary><strong>Bisect Hosting</strong></summary>
 
-1. Go to the **Network** tab on your game server panel
-2. You'll see up to three addresses — the **third address** is your RCON connection
-3. The IP part (before the colon) goes in `RCON_HOST`, the port (after the colon) goes in `RCON_PORT`
-4. The RCON password is under the **Startup** tab → **RCON Password** field
-
-> **Important:** These are your *game server* panel credentials, not your Bisect account login.
+See the dedicated **[Bisect Hosting](Bisect-Hosting#2-get-rcon-credentials)** page for step-by-step RCON instructions with screenshots.
 
 </details>
 
@@ -75,20 +70,7 @@ SFTP enables the bot's advanced features — activity logs, player stats, save f
 
 <details><summary><strong>Bisect Hosting</strong></summary>
 
-1. Go to your **game server** panel (not the Discord bot panel)
-2. Click the **Files** tab
-3. Click the **SFTP** button (top of the file manager) — a popup shows your credentials
-
-| Popup field | `.env` key | Example |
-|-------------|-----------|----------|
-| Server Address | `FTP_HOST` | `gamesXXX.bisecthosting.com` |
-| Port | `FTP_PORT` | `2022` |
-| Username | `FTP_USER` | `yourusername.xxxxxxxx` |
-| Password | `FTP_PASSWORD` | (your SFTP password) |
-
-> **Common mistake:** SFTP credentials come from the **game server** panel, not the Discord bot panel. They are different logins.
-
-> **Port:** Bisect SFTP uses port `2022`, not the standard `22`.
+See the dedicated **[Bisect Hosting](Bisect-Hosting#3-get-sftp-credentials)** page for step-by-step SFTP instructions.
 
 </details>
 
@@ -140,7 +122,7 @@ Then open `.env` in Notepad or your preferred editor.
 
 <details><summary><strong>Bisect Hosting / web file manager</strong></summary>
 
-In the file manager, create a new file called `.env` and paste the contents of `.env.example` into it.
+In the file manager, create a new file called `.env` and paste the contents of `.env.example` into it. See the **[Bisect Hosting](Bisect-Hosting#5-create-your-env-file)** page for details.
 
 </details>
 
@@ -174,7 +156,17 @@ SERVER_STATUS_CHANNEL_ID=...   # Live server status embed
 PLAYER_STATS_CHANNEL_ID=...   # Player/clan stats + dropdowns
 LOG_CHANNEL_ID=...             # Activity log events
 CHAT_CHANNEL_ID=...            # In-game chat relay (optional, falls back to admin channel)
+PANEL_CHANNEL_ID=...           # Admin panel dashboard (optional)
 ```
+
+### Optional: Server identity
+
+```env
+SERVER_NAME=MyServer           # Short label for daily thread titles and summaries
+GAME_PORT=7780                 # Game port shown on the server-status embed for direct connect
+```
+
+`SERVER_NAME` is especially useful when running multiple servers sharing a log channel — each server's threads and summaries include the name in brackets.
 
 > For the full list of every setting, toggle, and interval, see the **[Configuration](Configuration)** page.
 
@@ -219,7 +211,8 @@ If your server has existing players and you want to import their stats:
 
 | What | Page |
 |------|------|
-| Set up 24/7 hosting | **[Hosting Guide](Hosting)** — Bisect, Linux VPS, Windows, macOS, Docker |
+| Bisect-specific setup | **[Bisect Hosting](Bisect-Hosting)** — Complete guide for Bisect users |
+| Set up 24/7 hosting | **[Hosting Guide](Hosting)** — Linux VPS, Windows, macOS, Docker, PaaS |
 | Configure all features | **[Configuration](Configuration)** — Every `.env` setting, toggle, and interval |
 | Learn what each module does | **[Features](Features)** — Detailed feature breakdown |
 | See available commands | **[Commands](Commands)** — Slash commands + RCON reference |

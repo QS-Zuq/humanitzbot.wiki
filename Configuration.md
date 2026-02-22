@@ -7,7 +7,10 @@ Complete reference for every `.env` setting. See [Setup Guide § Configure](Setu
 **Contents**
 - [Required Settings](#required-settings)
 - [Channel IDs](#channel-ids)
+- [Admin Settings](#admin-settings)
 - [SFTP Credentials](#sftp-credentials)
+- [Pterodactyl Panel API](#pterodactyl-panel-api)
+- [Host Resource Monitoring](#host-resource-monitoring)
 - [Timezone](#timezone)
 - [Feature Toggles — Major Modules](#feature-toggles--major-modules)
 - [Feature Toggles — Auto-Messages](#feature-toggles--auto-messages)
@@ -36,6 +39,8 @@ These must be set for the bot to start.
 | `RCON_HOST` | Game server IP address |
 | `RCON_PORT` | RCON port (default: `27015`) |
 | `RCON_PASSWORD` | RCON password |
+| `GAME_PORT` | Game connection port (shown on server-status embed for direct connect). Optional. |
+| `SERVER_NAME` | Short display name for this server (appears in daily thread titles and summaries). Useful when running multiple servers. Multi-server instances use the `name` field in `servers.json` instead. |
 
 ## Channel IDs
 
@@ -48,9 +53,17 @@ Optional channels that enable specific features. If omitted, features fall back 
 | `SERVER_STATUS_CHANNEL_ID` | Live server status embed | Server Status |
 | `PLAYER_STATS_CHANNEL_ID` | Player/clan stats embed + dropdowns | Player Stats Channel |
 | `LOG_CHANNEL_ID` | Activity log events and daily threads | Log Watcher |
+| `PANEL_CHANNEL_ID` | Admin panel dashboard (bot controls + server panel) | Panel Channel |
 | `DISCORD_INVITE_LINK` | Discord invite URL broadcast in-game | Auto-Messages |
-| `ADMIN_ALERT_CHANNEL_IDS` | Extra channel IDs for `!admin` alerts (comma-separated). When set, alerts go only to these channels. | Chat Relay |
-| `ADMIN_USER_IDS` | Comma-separated Discord user IDs to auto-join to daily threads | All thread-creating modules |
+
+## Admin Settings
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ADMIN_ALERT_CHANNEL_IDS` | (empty) | Extra channel IDs for `!admin` alerts (comma-separated). When set, alerts go only to these channels. |
+| `ADMIN_USER_IDS` | (empty) | Comma-separated Discord user IDs. Auto-joined to daily threads, required for panel channel access. |
+| `ADMIN_ROLE_IDS` | (empty) | Comma-separated Discord role IDs. All members with these roles are auto-joined to daily threads. Requires **Server Members Intent** enabled in the Discord Developer Portal. |
+| `ADMIN_VIEW_PERMISSIONS` | `Administrator` | Comma-separated Discord permission names that grant "admin view" for admin-only embed sections. Anyone with ANY of these permissions sees admin-only sections. Examples: `ManageGuild`, `ManageChannels`, `ManageRoles`. |
 
 ## SFTP Credentials
 
@@ -74,6 +87,27 @@ Auto-discovered paths (set automatically, override only if needed):
 | `FTP_SAVE_PATH` | Path to `Save_DedicatedSaveMP.sav` |
 | `FTP_SETTINGS_PATH` | Path to `GameServerSettings.ini` |
 | `FTP_WELCOME_PATH` | Path to `WelcomeMessage.txt` |
+
+## Pterodactyl Panel API
+
+For hosts using a Pterodactyl-based panel (BisectHosting, Bloom.host, etc.). Enables power control, backup management, resource monitoring, and server console from Discord. Non-Pterodactyl users can leave these blank.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `PANEL_SERVER_URL` | (empty) | Full Pterodactyl server URL from your browser (e.g. `https://games.bisecthosting.com/server/a1b2c3d4`). |
+| `PANEL_API_KEY` | (empty) | Pterodactyl client API key. Create at: Panel → Account → API Credentials. |
+| `ENABLE_PANEL` | `true` | Master toggle for `/qspanel` command and panel features. |
+
+## Host Resource Monitoring
+
+CPU, RAM, and disk stats shown on the server status embed and panel channel.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `SHOW_HOST_RESOURCES` | `true` | Show host resource fields (CPU/RAM/disk) on the server status embed. |
+| `ENABLE_SSH_RESOURCES` | `false` | Use SSH for resource monitoring instead of Pterodactyl API. Reuses `FTP_HOST`/`FTP_USER`/`FTP_PASSWORD`. Only for self-hosted servers with SSH access. |
+| `SSH_PORT` | (empty) | SSH port. Leave empty to reuse `FTP_PORT`. |
+| `RESOURCE_CACHE_TTL` | `30000` (30s) | Cache TTL for resource metrics in milliseconds. |
 
 ## Timezone
 
@@ -104,6 +138,13 @@ All modules are **enabled by default**. Set to `false` to disable. The bot check
 | `ENABLE_PLAYER_STATS` | `true` | SFTP credentials + `PLAYER_STATS_CHANNEL_ID` |
 | `ENABLE_PVP_SCHEDULER` | `false` | SFTP credentials + `PVP_START_TIME` + `PVP_END_TIME` |
 
+### Panel & resources
+
+| Setting | Default | Dependencies |
+|---------|---------|-------------|
+| `ENABLE_PANEL` | `true` | `PANEL_CHANNEL_ID` (Panel API optional — bot controls always shown) |
+| `ENABLE_SSH_RESOURCES` | `false` | SSH access to game server host |
+
 > **Startup reporting:** The Bot Online embed shows each module's status — 🟢 Active, ⚫ Disabled, 🟡 Skipped (with reason).
 
 ## Feature Toggles — Auto-Messages
@@ -117,6 +158,8 @@ Only apply when `ENABLE_AUTO_MESSAGES=true`.
 | `ENABLE_WELCOME_MSG` | `true` | RCON admin welcome message on player join (personalized per-player with playtime + PvP countdown). |
 | `ENABLE_WELCOME_FILE` | `true` | Write `WelcomeMessage.txt` to server via SFTP (rich-text join popup). Requires SFTP credentials. |
 | `WELCOME_FILE_LINES` | (empty) | Custom welcome file lines (pipe-separated). Leave empty for the rich default layout. Placeholders: `{server_name}`, `{day}`, `{season}`, `{weather}`, `{pvp_schedule}`, `{discord_link}`. Game rich text tags: `<PN>` red, `<PR>` green, `<SP>` ember, `<FO>` gray, `<CL>` blue. Close with `</>`. Multiple tags can appear on the same line for mixed colors. |
+| `AUTO_MSG_LINK_TEXT` | (empty) | Custom text for the Discord link broadcast. Supports placeholders: `{server_name}`, `{day}`, `{season}`, `{weather}`, `{pvp_schedule}`, `{discord_link}`. Leave empty for the default message. |
+| `AUTO_MSG_PROMO_TEXT` | (empty) | Custom text for the promo broadcast. Same placeholders as above. |
 
 ## Feature Toggles — Threads
 
@@ -161,6 +204,8 @@ Only apply when `ENABLE_PLAYER_STATS=true`. Control what's shown on individual p
 | `SHOW_RAID_STATS` | `false` | Raid stats (for PVP servers) |
 | `SHOW_PVP_KILLS` | `false` | "Last 10 PvP Kills" on the overview embed |
 
+Each section toggle above also has a corresponding `*_ADMIN_ONLY` variant (e.g. `SHOW_VITALS_ADMIN_ONLY=true`) that restricts that section to users with `ADMIN_VIEW_PERMISSIONS`. All default to `false`.
+
 ## Feature Toggles — Server Status Sections
 
 Only apply when `ENABLE_SERVER_STATUS=true`. Control what's shown on the server status embed.
@@ -184,6 +229,7 @@ Only apply when `ENABLE_SERVER_STATUS=true`. Control what's shown on the server 
 | `SHOW_SERVER_PERFORMANCE` | `true` | FPS + AI count (from RCON) |
 | `SHOW_SERVER_DAY` | `true` | In-game day number |
 | `SHOW_SEASON_PROGRESS` | `true` | Day X/Y within current season (requires DaysPerSeason from settings) |
+| `SHOW_HOST_RESOURCES` | `true` | Host resource monitoring fields (CPU/RAM/disk) when Panel API or SSH is available |
 
 > **Hierarchy:** `SHOW_SERVER_SETTINGS` is the master switch for the entire grid. `SHOW_EXTENDED_SETTINGS` controls the extended section. The 9 category toggles (`SHOW_SETTINGS_*`) give finer control within those sections — extended category toggles only take effect when `SHOW_EXTENDED_SETTINGS=true`.
 
@@ -204,12 +250,26 @@ Only apply when `ENABLE_PVP_SCHEDULER=true`. See [Features § PvP Scheduler](Fea
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `PVP_START_TIME` | — | PvP turns ON (HH:MM, e.g. `22:00`). Also accepts just the hour: `22` |
-| `PVP_END_TIME` | — | PvP turns OFF (HH:MM, e.g. `06:00`). Overnight windows supported. |
+| `PVP_START_TIME` | — | Default PvP ON time (HH:MM, e.g. `22:00`). Also accepts just the hour: `22` |
+| `PVP_END_TIME` | — | Default PvP OFF time (HH:MM, e.g. `06:00`). Overnight windows supported. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `PVP_DAYS` | (empty) | Comma-separated days PvP is active (e.g. `Mon,Wed,Fri`). Empty = every day. Accepts: `Mon`/`Tue`/`Wed`/`Thu`/`Fri`/`Sat`/`Sun`, full names, or 0–6 (Sun=0). |
 | `FTP_SETTINGS_PATH` | auto-discovered | Path to `GameServerSettings.ini` on SFTP |
+
+### Per-Day Hour Overrides
+
+Override the PvP time window for specific days of the week. Format: `HH:MM-HH:MM`. Days without overrides use the global `PVP_START_TIME` / `PVP_END_TIME` defaults.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `PVP_HOURS_MON` | (empty) | Monday PvP window (e.g. `18:00-22:00`) |
+| `PVP_HOURS_TUE` | (empty) | Tuesday PvP window |
+| `PVP_HOURS_WED` | (empty) | Wednesday PvP window |
+| `PVP_HOURS_THU` | (empty) | Thursday PvP window |
+| `PVP_HOURS_FRI` | (empty) | Friday PvP window |
+| `PVP_HOURS_SAT` | (empty) | Saturday PvP window |
+| `PVP_HOURS_SUN` | (empty) | Sunday PvP window |
 
 **Example — PvP 6 PM to 10 PM US Eastern, weekdays only:**
 
@@ -222,6 +282,19 @@ PVP_RESTART_DELAY=10
 PVP_UPDATE_SERVER_NAME=true
 PVP_DAYS=Mon,Tue,Wed,Thu,Fri
 ```
+
+**Example — Different hours on weekends:**
+
+```env
+ENABLE_PVP_SCHEDULER=true
+PVP_START_TIME=18:00
+PVP_END_TIME=22:00
+BOT_TIMEZONE=America/New_York
+PVP_HOURS_SAT=14:00-23:00
+PVP_HOURS_SUN=14:00-23:00
+```
+
+Weekdays use the default 18:00–22:00 window. Saturdays and Sundays get extended hours from 2 PM to 11 PM.
 
 ## Polling Intervals
 

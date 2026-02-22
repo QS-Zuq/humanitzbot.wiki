@@ -20,47 +20,7 @@ How to keep the bot running 24/7. Pick the option that matches your setup.
 
 [Bisect Hosting](https://www.bisecthosting.com/) offers managed Discord bot hosting with Node.js pre-installed. No terminal access needed — everything is done through a web panel.
 
-### Setup
-
-1. Order a **Discord Bot** plan (under "Other Game Hosting" → "Discord Bot")
-2. In the Bisect panel, go to **Startup** and set:
-   - **Docker Image / Node Version**: **Node.js 18** or higher
-   - **Main File**: `src/index.js`
-   - **Additional Node Arguments**: leave blank
-3. Upload the project files via the **File Manager** tab (or use the **Git** tab to clone from your repo)
-4. Create your `.env` file:
-   - Click **New File** in the File Manager, name it `.env`
-   - Open `.env.example`, copy all contents, paste into `.env`
-   - Fill in your values (see [Setup Guide § Configure](Setup-Guide#5-configure-the-bot))
-5. Click **Start** — Bisect runs `npm install` automatically, then launches the bot
-
-### First-run data import
-
-Set `FIRST_RUN=true` in your `.env` and click Start. The bot imports historical data automatically and sets `FIRST_RUN=false` when done. No terminal commands needed.
-
-### Viewing logs
-
-Click the **Console** tab in the Bisect panel to see live bot output.
-
-### Restarting
-
-Use the **Restart** button in the panel. Or stop + start.
-
-### Updating
-
-1. Stop the bot
-2. Upload new files via File Manager, or if using Git: pull the latest changes via the **Git** tab
-3. Your `.env` is preserved — compare with `.env.example` if new settings were added
-4. Click Start
-
-### Common Bisect issues
-
-| Problem | Fix |
-|---------|-----|
-| "node: command not found" | Go to **Startup** → set Node Version to **18+** |
-| Can't create `.env` | Use File Manager → **New File** → name it `.env` |
-| SFTP connection refused | SFTP creds come from the **game server** panel (Files → SFTP button), not the bot panel. Port is usually `2022`. See [Setup Guide § SFTP](Setup-Guide#4-get-sftp-details). |
-| FIRST_RUN keeps re-running | Check that `.env` is writable. Manually set `FIRST_RUN=false`. |
+> **See the dedicated [Bisect Hosting](Bisect-Hosting) page** for the complete setup walkthrough — RCON/SFTP credentials, file upload, `.env` creation, first-run import, and Bisect-specific troubleshooting.
 
 ---
 

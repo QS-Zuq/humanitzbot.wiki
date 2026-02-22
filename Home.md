@@ -13,6 +13,7 @@ A comprehensive Discord bot for HumanitZ dedicated servers. Connects via RCON fo
 ## Pages
 
 - **[Setup Guide](Setup-Guide)** — Bot creation, credentials, and first run
+- **[Bisect Hosting](Bisect-Hosting)** — Complete Bisect-specific setup, credentials, and troubleshooting
 - **[Hosting Guide](Hosting)** — Run 24/7 on Bisect, Linux VPS, Windows, macOS, Docker, or PaaS
 - **[Configuration](Configuration)** — Complete `.env` reference — every toggle, interval, and channel ID
 - **[Features](Features)** — Detailed breakdown of every feature and how it works

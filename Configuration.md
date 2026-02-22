@@ -66,7 +66,8 @@ Required for log parsing, save file analysis, and PvP scheduling. **All file pat
 Auto-discovered paths (set automatically, override only if needed):
 
 | Setting | Description |
-|---------|-------------|
+|---------|-----------|
+| `FTP_BASE_PATH` | Optional prefix prepended to all paths below. Useful for self-hosted servers where the game isn't at the SFTP root. Example: `/home/user/serverfiles/hzserver` |
 | `FTP_LOG_PATH` | Path to `HMZLog.log` |
 | `FTP_CONNECT_LOG_PATH` | Path to `PlayerConnectedLog.txt` |
 | `FTP_ID_MAP_PATH` | Path to `PlayerIDMapped.txt` |
@@ -78,7 +79,8 @@ Auto-discovered paths (set automatically, override only if needed):
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `BOT_TIMEZONE` | `UTC` | IANA timezone for daily thread boundaries, summaries, and displayed times. Falls back to `PVP_TIMEZONE` if set. Examples: `America/New_York`, `Europe/London`, `Australia/Sydney`. See [full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). |
+| `BOT_TIMEZONE` | `UTC` | IANA timezone for daily thread boundaries, summaries, and displayed times. Examples: `America/New_York`, `Europe/London`, `Australia/Sydney`. See [full list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). |
+| `LOG_TIMEZONE` | `UTC` | IANA timezone the game server writes log timestamps in. Most dedicated-server hosts (Bisect, Nitrado, etc.) use UTC. Only change if your server's log timestamps are not in UTC. |
 
 ## Feature Toggles — Major Modules
 
@@ -112,6 +114,7 @@ Only apply when `ENABLE_AUTO_MESSAGES=true`.
 |---------|---------|-------------|
 | `ENABLE_AUTO_MSG_LINK` | `true` | Periodic Discord invite link broadcast in-game |
 | `ENABLE_AUTO_MSG_PROMO` | `true` | Periodic promo message broadcast in-game |
+| `ENABLE_WELCOME_MSG` | `true` | RCON admin welcome message on player join (personalized per-player with playtime + PvP countdown). |
 | `ENABLE_WELCOME_FILE` | `true` | Write `WelcomeMessage.txt` to server via SFTP (rich-text join popup). Requires SFTP credentials. |
 | `WELCOME_FILE_LINES` | (empty) | Custom welcome file lines (pipe-separated). Leave empty for the rich default layout. Placeholders: `{server_name}`, `{day}`, `{season}`, `{weather}`, `{pvp_schedule}`, `{discord_link}`. Game rich text tags: `<PN>` red, `<PR>` green, `<SP>` ember, `<FO>` gray, `<CL>` blue. Close with `</>`. Multiple tags can appear on the same line for mixed colors. |
 
@@ -166,12 +169,23 @@ Only apply when `ENABLE_SERVER_STATUS=true`. Control what's shown on the server 
 |---------|---------|-------------|
 | `SHOW_SERVER_SETTINGS` | `true` | Parsed server settings from `GameServerSettings.ini` |
 | `SHOW_EXTENDED_SETTINGS` | `true` | Extra settings: bandits, companions, territory, vehicles |
+| `SHOW_SETTINGS_GENERAL` | `true` | PvP, Max Players, On Death, Perma Death, Vital Drain, XP Multiplier |
+| `SHOW_SETTINGS_TIME` | `true` | Day/Night/Season Length, Start Season |
+| `SHOW_SETTINGS_ZOMBIES` | `true` | Zombie Health/Speed/Damage/Spawns/Respawn, Zombie Dogs |
+| `SHOW_SETTINGS_ITEMS` | `true` | Weapon Break, Food Decay, Loot Respawn, Air Drops |
+| `SHOW_SETTINGS_BANDITS` | `true` | Bandit stats + AI Events (requires `SHOW_EXTENDED_SETTINGS`) |
+| `SHOW_SETTINGS_COMPANIONS` | `true` | Dog Companion, Companion HP/Dmg (requires `SHOW_EXTENDED_SETTINGS`) |
+| `SHOW_SETTINGS_BUILDING` | `true` | Building HP/Decay, Gen Fuel, Territory, Dismantle (requires `SHOW_EXTENDED_SETTINGS`) |
+| `SHOW_SETTINGS_VEHICLES` | `true` | Max Cars (requires `SHOW_EXTENDED_SETTINGS`) |
+| `SHOW_SETTINGS_ANIMALS` | `true` | Animal Spawns/Respawn (requires `SHOW_EXTENDED_SETTINGS`) |
 | `SHOW_LOOT_SCARCITY` | `true` | Loot rarity breakdown |
 | `SHOW_WEATHER_ODDS` | `false` | Weather multiplier breakdown (niche — off by default) |
 | `SHOW_SERVER_VERSION` | `true` | Game version (from RCON) |
 | `SHOW_SERVER_PERFORMANCE` | `true` | FPS + AI count (from RCON) |
 | `SHOW_SERVER_DAY` | `true` | In-game day number |
 | `SHOW_SEASON_PROGRESS` | `true` | Day X/Y within current season (requires DaysPerSeason from settings) |
+
+> **Hierarchy:** `SHOW_SERVER_SETTINGS` is the master switch for the entire grid. `SHOW_EXTENDED_SETTINGS` controls the extended section. The 9 category toggles (`SHOW_SETTINGS_*`) give finer control within those sections — extended category toggles only take effect when `SHOW_EXTENDED_SETTINGS=true`.
 
 ## Feature Toggles — Overview Leaderboards
 
@@ -192,7 +206,6 @@ Only apply when `ENABLE_PVP_SCHEDULER=true`. See [Features § PvP Scheduler](Fea
 |---------|---------|-------------|
 | `PVP_START_TIME` | — | PvP turns ON (HH:MM, e.g. `22:00`). Also accepts just the hour: `22` |
 | `PVP_END_TIME` | — | PvP turns OFF (HH:MM, e.g. `06:00`). Overnight windows supported. |
-| `PVP_TIMEZONE` | `UTC` | IANA timezone. DST handled automatically. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `PVP_DAYS` | (empty) | Comma-separated days PvP is active (e.g. `Mon,Wed,Fri`). Empty = every day. Accepts: `Mon`/`Tue`/`Wed`/`Thu`/`Fri`/`Sat`/`Sun`, full names, or 0–6 (Sun=0). |
@@ -204,7 +217,7 @@ Only apply when `ENABLE_PVP_SCHEDULER=true`. See [Features § PvP Scheduler](Fea
 ENABLE_PVP_SCHEDULER=true
 PVP_START_TIME=18:00
 PVP_END_TIME=22:00
-PVP_TIMEZONE=America/New_York
+BOT_TIMEZONE=America/New_York
 PVP_RESTART_DELAY=10
 PVP_UPDATE_SERVER_NAME=true
 PVP_DAYS=Mon,Tue,Wed,Thu,Fri

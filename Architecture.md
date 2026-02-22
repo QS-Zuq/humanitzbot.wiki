@@ -43,7 +43,8 @@ humanitzbot/
         ├── players.js        # /players
         ├── playtime.js       # /playtime
         ├── playerstats.js    # /playerstats
-        └── rcon.js           # /rcon (admin only)
+        ├── rcon.js           # /rcon (admin only)
+        └── threads.js        # /threads (admin only)
 ```
 
 ## Module Reference

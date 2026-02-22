@@ -18,6 +18,7 @@
 | `/playtime [player]` | Playtime leaderboard, or look up a specific player by name |
 | `/playerstats` | Player activity stats overview with interactive dropdown |
 | `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
+| `/threads rebuild` | Rebuild daily activity summary threads from full log history (Admin only) |
 
 ### /server
 Queries RCON `info` and `Players` commands. Shows all key:value fields returned by the server plus the online player count. If the bot has downloaded server settings via SFTP, parsed settings (from `GameServerSettings.ini`) are also shown. A random gameplay loading tip appears in the embed footer.
@@ -35,6 +36,11 @@ Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdow
 Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).
 
 **Blocked commands:** The following destructive commands are blocked from Discord for safety: `shutdown`, `quit`, `exit`, `RestartNow`, `QuickRestart`. Use the hosting panel or direct RCON for these.
+
+### /threads rebuild
+Downloads the full game log from SFTP and creates one daily activity summary thread per day in the log channel. Useful for rebuilding thread history after a bot migration or data loss. Admin-only (requires Administrator permission). Requires SFTP credentials and `LOG_CHANNEL_ID` to be set.
+
+> **Note:** Chat threads cannot be rebuilt because chat is polled in real-time via RCON and no historical chat data is stored.
 
 ---
 

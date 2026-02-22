@@ -298,11 +298,12 @@ When PvP turns OFF, the original server name is restored. Enable with `PVP_UPDAT
 | `ENABLE_PVP_SCHEDULER` | `false` | Disabled by default — must opt in |
 | `PVP_START_TIME` | — | PvP turns ON (HH:MM format, e.g. `22:00`, `18:30`). Also accepts just the hour: `18` |
 | `PVP_END_TIME` | — | PvP turns OFF (HH:MM format, e.g. `23:00`, `06:00`). Also accepts just the hour: `22` |
-| `PVP_TIMEZONE` | `UTC` | IANA timezone (e.g. `America/New_York`, `Europe/Tallinn`) — DST handled automatically. See [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) on Wikipedia. |
 | `PVP_RESTART_DELAY` | `10` | Minutes of countdown warnings before restart |
 | `PVP_UPDATE_SERVER_NAME` | `false` | Append PvP schedule to server name during PvP window |
 | `PVP_DAYS` | (empty) | Comma-separated days PvP is active (e.g. `Mon,Wed,Fri`). Empty = every day. |
 | `FTP_SETTINGS_PATH` | `/HumanitZServer/GameServerSettings.ini` | Path to the server settings file on SFTP |
+
+The PvP scheduler uses `BOT_TIMEZONE` for all time calculations. DST is handled automatically.
 
 ### Example
 
@@ -312,7 +313,7 @@ PvP from 6 PM to 10 PM US Eastern time, Monday/Wednesday/Friday only:
 ENABLE_PVP_SCHEDULER=true
 PVP_START_TIME=18:00
 PVP_END_TIME=22:00
-PVP_TIMEZONE=America/New_York
+BOT_TIMEZONE=America/New_York
 PVP_RESTART_DELAY=10
 PVP_UPDATE_SERVER_NAME=true
 PVP_DAYS=Mon,Wed,Fri

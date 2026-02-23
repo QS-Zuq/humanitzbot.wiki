@@ -20,7 +20,7 @@ Step-by-step instructions to get the bot running. For hosting options see the [H
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
 2. Click **New Application** and give it a name
 3. Go to the **Bot** tab and click **Reset Token** — copy the token
-4. Under **Privileged Gateway Intents**, enable **Message Content Intent**
+4. Under **Privileged Gateway Intents**, enable **Message Content Intent**. If you plan to use `ADMIN_ROLE_IDS` for auto-joining daily threads, also enable **Server Members Intent**.
 5. Go to **OAuth2 → URL Generator**:
    - Scopes: `bot`, `applications.commands`
    - Permissions: `View Channels`, `Send Messages`, `Send Messages in Threads`, `Embed Links`, `Read Message History`, `Add Reactions`, `Manage Channels`, `Manage Messages`, `Manage Threads`, `Connect`, `Create Public Threads`, `Mention Everyone`
@@ -142,7 +142,7 @@ RCON_PASSWORD=your_rcon_password
 
 ```env
 FTP_HOST=your_sftp_host
-FTP_PORT=2022
+FTP_PORT=8821                      # Default; Bisect uses 2022, self-hosted uses 22
 FTP_USER=your_sftp_username
 FTP_PASSWORD=your_sftp_password
 ```

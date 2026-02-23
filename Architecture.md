@@ -55,7 +55,7 @@ humanitzbot/
 ## Module Reference
 
 ### Entry Point (`index.js`)
-Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the daily activity thread (preferred, appears inline in the log channel) or falls back to the admin channel if Log Watcher is not active. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the admin channel. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
 Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling. Exports timezone-aware date helpers (`getToday()`, `getDateLabel()`, `formatTime()`) that all modules use for consistent daily thread boundaries and displayed times based on `BOT_TIMEZONE`.
@@ -82,7 +82,7 @@ Wraps RCON commands (`info`, `Players`, `admin`, `fetchchat`) into parsed object
 Creates/manages a locked voice channel showing player count. Handles category creation, permission overrides, and rate-limit-safe renaming.
 
 ### Server Status (`server-status.js`)
-Posts and continuously edits a single embed in a dedicated text channel. Combines server info, player list, playtime leaderboard, activity stats, and peak statistics. Startup cleanup preserves messages with attached threads (via `hasThread`).
+Posts and continuously edits a single embed in a dedicated text channel. Combines server info, player list, playtime leaderboard, activity stats, and peak statistics. Uses saved message IDs (`data/message-ids.json`) to reuse the existing embed on restart.
 
 ### Player Stats Channel (`player-stats-channel.js`)
 Main data hub. Downloads save files via SFTP, parses them, and merges with log-based stats. Manages:
@@ -92,7 +92,7 @@ Main data hub. Downloads save files via SFTP, parses them, and merges with log-b
 - Overview embed with leaderboards (top killers, playtime, survivors, afflicted)
 - Player select menu (full per-player stats including First Seen date)
 - Clan select menu (aggregated clan stats)
-- **Startup cleanup** — removes stale bot messages from the channel but preserves any message that has an attached thread (via `hasThread`) so daily thread starters remain visible
+- **Message persistence** — saves its message ID to `data/message-ids.json` so it can edit the same embed across restarts
 
 ### Player Stats (`player-stats.js`)
 Tracks every log event per-player: deaths, builds (with item breakdown), raids, loot, damage (classified by source), connects, admin access, cheat flags, name changes. Resolves name-only events to SteamIDs via ID map and playtime tracker.
@@ -119,7 +119,7 @@ Periodic broadcasts (Discord link, promo) and join detection. Compares current p
 Toggles PvP on/off at configured real-world hours. Every 60 seconds, checks whether the current time (in the configured IANA timezone) falls inside the PvP window. Supports per-day hour overrides (`PVP_HOURS_MON`–`SUN`) so different days can have different PvP windows, with global `PVP_START_TIME`/`PVP_END_TIME` as fallback. Overnight windows are handled correctly across day boundaries. When a state change is needed, runs a countdown with in-game + Discord warnings (10, 5, 3, 2, 1 min), then downloads `GameServerSettings.ini` via SFTP, toggles the `PVP=` line, uploads the file, and restarts the server. Posts state-change embeds to the daily activity thread. Only updates internal state after a confirmed restart.
 
 ### Panel Channel (`panel-channel.js`)
-Two-embed admin dashboard in a dedicated Discord channel. The top embed (Bot Controls) shows bot status, uptime, and module report, with buttons for environment config editing (select category → modal → write `.env` + live apply), game settings editing (SFTP-based `GameServerSettings.ini`), welcome message editing, broadcast messages, and bot restart. The bottom embed (Game Server Panel) is shown when Pterodactyl panel API is configured, displaying live server state, resource usage (CPU/RAM/disk with progress bars), power control buttons (start/stop/restart/backup/kill), backup management, and panel schedules. All interactions are admin-only (checked against `ADMIN_USER_IDS`). Env writes use a mutex lock and sanitize values to prevent injection.
+Two-embed admin dashboard in a dedicated Discord channel. The top embed (Bot Controls) shows bot status, uptime, and module report, with buttons for environment config editing (select category → modal → write `.env` + live apply), game settings editing (SFTP-based `GameServerSettings.ini`, toggleable via `ENABLE_GAME_SETTINGS_EDITOR`), welcome message editing, broadcast messages, and bot restart. The bottom embed (Game Server Panel) is shown when Pterodactyl panel API is configured, displaying live server state, resource usage (CPU/RAM/disk with progress bars), power control buttons (start/stop/restart/backup/kill), backup management, and panel schedules. All interactions are admin-only (require `Administrator` Discord permission). Env writes use a mutex lock and sanitize values to prevent injection.
 
 ### Panel API (`panel-api.js`)
 Pterodactyl Panel API client singleton. Parses `PANEL_SERVER_URL` to extract the API base URL and server identifier. Provides methods for server resources (CPU, RAM, disk, uptime, state), power management (start, stop, restart, kill), console commands, backup management (list, create, delete, download URL), file access (read, write, list), and server details. All methods return null or throw when panel is not configured. Works with any Pterodactyl-based host (BisectHosting, Bloom.host, etc.).
@@ -177,5 +177,6 @@ Game Server
 | `data/server-settings.json` | Cached server INI settings, downloaded from SFTP by Player Stats Channel |
 | `data/day-counts.json` | Daily event counters for daily summary persistence across restarts |
 | `data/welcome-stats.json` | Cached leaderboard data used to build `WelcomeMessage.txt` |
+| `data/message-ids.json` | Persisted Discord message IDs for server-status and player-stats embeds (survives restarts) |
 | `data/servers.json` | Multi-server configurations (additional server RCON/SFTP/channel settings) |
 | `data/servers/<id>/` | Per-server isolated data (player-stats, playtime, kill-tracker, etc.) |

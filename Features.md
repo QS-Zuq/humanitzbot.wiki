@@ -18,7 +18,7 @@ Not all features need all credentials. This table shows exactly what each featur
 | `/server`, `/players` commands | Discord + RCON |
 | **Multi-Server** | Discord + RCON per server |
 | **Activity Logging** (daily threads) | Discord + RCON + SFTP |
-| **Playtime Tracking** | Discord + SFTP |
+| **Playtime Tracking** | Discord + RCON |
 | **Player Statistics** (log-based) | Discord + SFTP |
 | **Player Statistics** (full save data) | Discord + SFTP |
 | **Clan Stats** | Discord + SFTP |
@@ -293,7 +293,7 @@ Static game data is extracted from the HumanitZ pak file DataTables and used to 
 - **Afflictions** — active affliction IDs resolved to display names (e.g. "Flu", "Infected Wound")
 - **Challenges** — 17 challenge categories with progress tracking (buildings crafted, recipes unlocked, zombies killed, etc.)
 - **Skill Effects** — profession abilities and passive bonuses
-- **Loading Tips** — 63 curated gameplay tips (cleaned from raw data)
+- **Loading Tips** — 64 curated gameplay tips (cleaned from raw data)
 
 ---
 
@@ -470,7 +470,7 @@ All server-specific controls live on the server's own embed — not the bot-leve
 | `ENABLE_GAME_SETTINGS_EDITOR` | `true` | Show game settings edit button (requires SFTP) |
 | `RESOURCE_CACHE_TTL` | `30000` | How often to refresh resource stats (ms) |
 
-The panel channel is admin-only — interactions check against `ADMIN_USER_IDS`.
+The panel channel is admin-only — interactions require the `Administrator` Discord permission.
 
 ---
 
@@ -520,7 +520,7 @@ When multiple servers share a Discord channel, select menu interactions (player 
 
 The bot posts status embeds on startup/shutdown to the **admin channel**:
 
-- **🟢 Bot Online** — posted on startup with a dependency-aware module status report:
+- **🟢 Bot Online** — posted on startup to the admin channel with a dependency-aware module status report:
   - 🟢 **Active** — module started successfully
   - ⚫ **Disabled** — explicitly set to `false` in `.env`
   - 🟡 **Skipped** — enabled but missing a required dependency (with the specific reason, e.g. "FTP credentials not set" or "LOG_CHANNEL_ID not set")

@@ -35,12 +35,9 @@ These must be set for the bot to start.
 | `DISCORD_TOKEN` | Bot token from the [Discord Developer Portal](https://discord.com/developers/applications) |
 | `DISCORD_CLIENT_ID` | Application/Client ID from the Developer Portal |
 | `DISCORD_GUILD_ID` | Your Discord server ID |
-| `ADMIN_CHANNEL_ID` | Channel for bot notifications, chat relay fallback, and `!admin` alerts |
 | `RCON_HOST` | Game server IP address |
 | `RCON_PORT` | RCON port (default: `27015`) |
 | `RCON_PASSWORD` | RCON password |
-| `GAME_PORT` | Game connection port (shown on server-status embed for direct connect). Optional. |
-| `SERVER_NAME` | Short display name for this server (appears in daily thread titles and summaries). Useful when running multiple servers. Multi-server instances use the `name` field in `servers.json` instead. |
 
 ## Channel IDs
 
@@ -55,13 +52,15 @@ Optional channels that enable specific features. If omitted, features fall back 
 | `LOG_CHANNEL_ID` | Activity log events and daily threads | Log Watcher |
 | `PANEL_CHANNEL_ID` | Admin panel dashboard (bot controls + server panel) | Panel Channel |
 | `DISCORD_INVITE_LINK` | Discord invite URL broadcast in-game | Auto-Messages |
+| `GAME_PORT` | Game connection port (shown on server-status embed for direct connect) | Server Status (optional) |
+| `SERVER_NAME` | Short display name for this server (appears in daily thread titles and summaries). Multi-server instances use the `name` field in `servers.json` instead. | Log Watcher, Auto-Messages (optional) |
 
 ## Admin Settings
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `ADMIN_ALERT_CHANNEL_IDS` | (empty) | Extra channel IDs for `!admin` alerts (comma-separated). When set, alerts go only to these channels. |
-| `ADMIN_USER_IDS` | (empty) | Comma-separated Discord user IDs. Auto-joined to daily threads, required for panel channel access. |
+| `ADMIN_USER_IDS` | (empty) | Comma-separated Discord user IDs. Auto-joined to daily threads. |
 | `ADMIN_ROLE_IDS` | (empty) | Comma-separated Discord role IDs. All members with these roles are auto-joined to daily threads. Requires **Server Members Intent** enabled in the Discord Developer Portal. |
 | `ADMIN_VIEW_PERMISSIONS` | `Administrator` | Comma-separated Discord permission names that grant "admin view" for admin-only embed sections. Anyone with ANY of these permissions sees admin-only sections. Examples: `ManageGuild`, `ManageChannels`, `ManageRoles`. |
 
@@ -72,7 +71,7 @@ Required for log parsing, save file analysis, and PvP scheduling. **All file pat
 | Setting | Description |
 |---------|-------------|
 | `FTP_HOST` | SFTP server address (e.g. `gamesXXX.bisecthosting.com`). Leave blank to skip all SFTP features. |
-| `FTP_PORT` | SFTP port (`22` standard, `2022` on Bisect) |
+| `FTP_PORT` | SFTP port (default `8821` for most hosts, `2022` on Bisect Hosting) |
 | `FTP_USER` | SFTP username |
 | `FTP_PASSWORD` | SFTP password |
 
@@ -143,6 +142,7 @@ All modules are **enabled by default**. Set to `false` to disable. The bot check
 | Setting | Default | Dependencies |
 |---------|---------|-------------|
 | `ENABLE_PANEL` | `true` | `PANEL_CHANNEL_ID` (Panel API optional — bot controls always shown) |
+| `ENABLE_GAME_SETTINGS_EDITOR` | `true` | SFTP credentials (show game settings editor in panel channel) |
 | `ENABLE_SSH_RESOURCES` | `false` | SSH access to game server host |
 
 > **Startup reporting:** The Bot Online embed shows each module's status — 🟢 Active, ⚫ Disabled, 🟡 Skipped (with reason).
@@ -319,3 +319,4 @@ All intervals are in **milliseconds** unless noted.
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `FIRST_RUN` | `true` (in `.env.example`) | Triggers first-run data import on startup. Auto-set to `false` after completion. |
+| `NUKE_THREADS` | `false` | One-shot: rebuild all daily activity threads on next startup, then auto-set to `false`. Equivalent to running `/threads` manually. |

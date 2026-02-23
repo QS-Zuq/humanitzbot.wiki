@@ -91,7 +91,7 @@ The bot requires these Discord permissions:
 | Mention Everyone | Chat relay (!admin alerts send @here ping) |
 | Use Application Commands | Slash command support (user-facing, configure per role) |
 
-> **Panel Channel:** The panel channel should be restricted to admins using Discord's channel permissions. The bot checks `ADMIN_USER_IDS` for all panel interactions.
+> **Panel Channel:** The panel channel should be restricted to admins using Discord's channel permissions. All panel interactions require the `Administrator` Discord permission.
 
 ## Environment Variable Reference
 

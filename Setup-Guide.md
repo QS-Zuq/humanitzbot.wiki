@@ -58,7 +58,7 @@ See the dedicated **[Bisect Hosting](Bisect-Hosting#2-get-rcon-credentials)** pa
 
 <details><summary><strong>Self-hosted / localhost</strong></summary>
 
-If you're running the game server on the same machine as the bot, use `127.0.0.1` as `RCON_HOST`. The default RCON port is `27015` unless you changed it in `GameServerSettings.ini`.
+If you're running the game server on the same machine as the bot, use `127.0.0.1` as `RCON_HOST`. The default RCON port is `8888` unless you changed it in `GameServerSettings.ini`.
 
 </details>
 
@@ -134,7 +134,7 @@ DISCORD_CLIENT_ID=your_client_id
 DISCORD_GUILD_ID=your_guild_id
 ADMIN_CHANNEL_ID=your_admin_channel_id
 RCON_HOST=your_server_ip
-RCON_PORT=27015
+RCON_PORT=8888
 RCON_PASSWORD=your_rcon_password
 ```
 
@@ -142,7 +142,7 @@ RCON_PASSWORD=your_rcon_password
 
 ```env
 FTP_HOST=your_sftp_host
-FTP_PORT=8821                      # Default; Bisect uses 2022, self-hosted uses 22
+FTP_PORT=2022                      # Default for Bisect; self-hosted uses 22
 FTP_USER=your_sftp_username
 FTP_PASSWORD=your_sftp_password
 ```

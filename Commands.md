@@ -17,6 +17,7 @@
 | `/players` | List all online players with playtime |
 | `/playtime [player]` | Playtime leaderboard, or look up a specific player by name |
 | `/playerstats` | Player activity stats overview with interactive dropdown |
+| `/map <subcommand>` | Show player positions on the game map (requires `ENABLE_PLAYER_MAP=true`) |
 | `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
 | `/qspanel <subcommand>` | Server admin panel — power, console, backups, status (Admin only) |
 | `/threads [days]` | Rebuild daily activity summary threads from full log history (Admin only) |
@@ -32,6 +33,18 @@ Without arguments, shows a top-20 leaderboard sorted by total playtime. With a p
 
 ### /playerstats
 Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdown to select individual players. Selecting a player shows their full stats from the **log data** (not the save file — for full merged stats, use the persistent player-stats channel dropdown instead). The dropdown has a 2-minute timeout.
+
+### /map
+Show player positions on the game map. Requires `ENABLE_PLAYER_MAP=true` and SFTP save file access. When `SHOW_COORDINATES_ADMIN_ONLY=true` (default), only administrators can use this command.
+
+| Subcommand | Description |
+|------------|-------------|
+| `players` | Show current/last-known player positions on the map. Options: `offline` (include offline players, default true), `names` (show player names, default true) |
+| `heatmap` | Show player activity heatmap — visualizes where players spend time |
+| `trail <player>` | Show movement trail for a specific player (by name or Steam ID) |
+| `stats` | Show tracking statistics (players tracked, position updates, etc.) |
+
+> **Note:** The `players`, `heatmap`, and `trail` subcommands are currently under development. Only `/map stats` is fully functional at this time.
 
 ### /rcon
 Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).

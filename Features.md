@@ -27,7 +27,10 @@ Not all features need all credentials. This table shows exactly what each featur
 | **PvP Scheduler** | Discord + RCON + SFTP |
 | **Welcome File** (server join popup) | Discord + SFTP |
 | **Admin Panel** — game settings editor | Discord + SFTP |
-| `/playtime`, `/playerstats` commands | Discord + SFTP |
+| **Player Map** (position tracking + /map) | Discord + SFTP + @napi-rs/canvas |
+| **Web Map** (interactive browser map) | SFTP + Express |
+| `/playtime`, `/playerstats` commands | Discord + RCON |
+| `/map` command | Discord + SFTP + @napi-rs/canvas |
 | **Admin Panel** — power, backups, resources | Discord + Panel API |
 | `/qspanel` command | Discord + Panel API |
 
@@ -44,6 +47,7 @@ Not all features need all credentials. This table shows exactly what each featur
 - [Playtime Tracking](#playtime-tracking)
 - [Auto-Messages](#auto-messages)
 - [Save File Parser](#save-file-parser)
+- [Player Map Tracking](#player-map-tracking)
 - [Game Data Integration](#game-data-integration)
 - [PvP Scheduler](#pvp-scheduler)
 - [Admin Panel Channel](#admin-panel-channel)
@@ -79,6 +83,7 @@ A persistent text embed in a dedicated channel that auto-updates every 30 second
 - Loot scarcity and weather odds breakdowns
 - Host resource monitoring (CPU, RAM, disk with progress bars) from Pterodactyl API or SSH
 - Server version, performance (FPS + AI), and season progress
+- World stats (structures, vehicles, zombie kills) from save file — controlled by `SHOW_WORLD_STATS`
 
 **Offline detection:** When RCON is unreachable, the embed switches to a red "offline" state showing the last-known data and time since offline. State is persisted across bot restarts.
 
@@ -205,6 +210,19 @@ Server logs are parsed via SFTP and posted to daily threads (`📋 Activity Log 
 - 🔑 Admin access granted
 - 🚨 Anti-cheat flags
 
+**Save-based activity feeds** (from save-file diffs, posted alongside log events):
+- 🎣 Fish caught (species breakdown)
+- 📖 New recipes learned (crafting + building)
+- 🎯 New skills unlocked
+- 🏷️ New professions unlocked
+- 📜 New lore entries found
+- ✨ Unique items found/crafted
+- 🐾 Companions tamed (dogs, horses)
+- 🌍 World events (season changes, day milestones, airdrops)
+- 🏆 Challenge completions (e.g. "Player completed Bear Hunter") — controlled by `ENABLE_CHALLENGE_FEED`
+
+Each feed has its own `ENABLE_*_FEED` toggle. See [Configuration § Log Watcher Sub-Features](Configuration#log-watcher-sub-features).
+
 ![Log Events](images/log-events.png)
 
 At day rollover, a **Daily Summary** embed is posted to the main channel with aggregate counts (including PvP kills).
@@ -267,6 +285,8 @@ For custom content, set `WELCOME_FILE_LINES` with pipe-separated lines and place
 
 ## Save File Parser
 
+### Legacy Parser (`save-parser.js`)
+
 Custom UE4 GVAS binary parser that reads the dedicated server save file and extracts per-player data:
 
 - Kill stats (zombie kills, headshots, melee, gun, blast, fist, takedown, vehicle)
@@ -281,7 +301,109 @@ Custom UE4 GVAS binary parser that reads the dedicated server save file and extr
 - Player states and body conditions
 - Professions (starting perk mapped to game data names)
 
-Also parses `Save_ClanData.sav` for clan membership and roles.
+Also parses `Save_ClanData.sav` for clan membership and roles. Used by `player-stats-channel.js` for the existing player stats merge pipeline.
+
+### New Parser Pipeline (`parsers/`)
+
+A comprehensive replacement pipeline that extracts **all** game data from the save file and stores it in SQLite for structured queries:
+
+- **`parsers/save-parser.js`** — Full UE4 GVAS parser covering every data domain: players, world state, structures, vehicles, companions, dead bodies, containers, loot actors, quests
+- **`parsers/gvas-reader.js`** — Low-level binary reader for UE4 GVAS format
+- **`parsers/save-service.js`** — Orchestrates the save → database pipeline with three modes:
+  - **Direct** — Downloads the full ~60MB `.sav` via SFTP and parses locally (classic behavior)
+  - **Agent** — Deploys a lightweight parser agent to the game server. The agent produces a compact ~200-500KB JSON cache. The bot downloads only the cache — **97% less bandwidth.**
+  - **Auto** (default) — Tries agent first, falls back to direct if unavailable
+- **`parsers/agent-builder.js`** — Auto-generates the standalone `humanitz-agent.js` script
+- **`parsers/game-reference.js`** — Seeds static game data (perks, afflictions, items) into SQLite
+
+### SQLite Database (`db/`)
+
+Structured storage for parsed save data using `better-sqlite3`:
+
+- **`db/database.js`** — Database wrapper with schema migration, WAL mode, cached prepared statements
+- **`db/schema.js`** — Table definitions: `players`, `clans`, `clan_members`, `world_state`, `structures`, `vehicles`, `companions`, `dead_bodies`, `containers`
+
+The database enables efficient queries across all game data without re-parsing the save file every time.
+
+### Agent Mode
+
+For servers where bandwidth is a concern (e.g. polling a remote ~60MB save file every 5 minutes), the bot supports running a lightweight parser agent directly on the game server:
+
+1. **`humanitz-agent.js`** — A zero-dependency Node.js script auto-generated by `agent-builder.js`. Parses the save file locally and writes a compact `humanitz-cache.json`.
+2. The bot downloads only the small cache file via SFTP instead of the full save.
+3. Agent can be triggered via SSH exec, Pterodactyl panel command, or an external scheduler.
+
+Configuration: `AGENT_MODE` (auto/agent/direct), `AGENT_TRIGGER` (auto/panel/ssh/none). See [Configuration § Agent Mode](Configuration#agent-mode).
+
+---
+
+## Player Map Tracking
+
+Tracks player positions from the save file and generates map overlay images. Requires `ENABLE_PLAYER_MAP=true` and the `@napi-rs/canvas` package for image generation.
+
+### Features
+
+- **Live player positions** — shows all online (and optionally offline) players on the game's island map
+- **Position history** — tracks movement over time per player, with timestamped trail data
+- **Activity heatmap** — color-coded grid overlay showing where players spend the most time
+- **Player trails** — movement path visualization for individual players
+- **Statistics** — total tracked players, online count, data point totals
+
+### `/map` Command
+
+| Subcommand | Description |
+|------------|-------------|
+| `/map players` | Show current/last-known player positions on the map. Options: `offline` (include offline players), `names` (show names). |
+| `/map heatmap` | Show player activity heatmap — aggregate position density across all players |
+| `/map trail <player>` | Show movement trail for a specific player (by name or Steam ID) |
+| `/map stats` | Show tracking statistics (player count, data points, last update) |
+
+> **Note:** The `players`, `heatmap`, and `trail` subcommands are currently under development. Only `/map stats` is fully functional at this time.
+
+### Auto-Post
+
+When `MAP_CHANNEL_ID` is set, the bot can auto-post updated map images to a dedicated channel on each save poll cycle.
+
+### Configuration
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `ENABLE_PLAYER_MAP` | `false` | Enable player position tracking from save file |
+| `MAP_CHANNEL_ID` | — | Auto-post map images to this channel (optional) |
+| `MAP_POLL_INTERVAL` | `300000` (5min) | How often to poll save for positions |
+| `MAP_WIDTH` | `1024` | Output image width in pixels |
+| `MAP_SHOW_OFFLINE` | `true` | Include offline players on the map |
+| `MAP_SHOW_NAMES` | `true` | Show player names next to markers |
+| `SHOW_COORDINATES` | `false` | Show coordinate info on player stat embeds |
+| `SHOW_COORDINATES_ADMIN_ONLY` | `true` | Restrict coordinates to admins |
+
+### Web Map (Advanced)
+
+A standalone Express HTTP server serving an interactive Leaflet-based map in a web browser. Features:
+
+- 4K game map as a tile layer with zoom and pan
+- Live player positions updated from save data
+- Hover/click popups showing player stats, inventory, vitals
+- Admin actions (kick/ban via RCON) from the map interface
+- Calibration mode for mapping UE4 world coordinates to map pixels
+
+The web map is **not auto-started** by the bot. Run it separately:
+
+```bash
+node src/web-map/server.js
+```
+
+Configuration is via environment variables (all optional — defaults work out of the box):
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `WEB_MAP_PORT` | `3000` | HTTP port for the web map server |
+| `MAP_WORLD_X_MIN` | `-20000` | UE4 world X at bottom of map image |
+| `MAP_WORLD_X_MAX` | `260000` | UE4 world X at top of map image |
+| `MAP_WORLD_Y_MIN` | `-370000` | UE4 world Y at left of map image |
+| `MAP_WORLD_Y_MAX` | `20000` | UE4 world Y at right of map image |
+| `MAP_HEATMAP_GRID` | `50` | Heatmap grid resolution |
+| `MAP_MAX_HISTORY` | `500` | Max position history entries per player |
 
 ---
 
@@ -528,4 +650,3 @@ The bot posts status embeds on startup/shutdown to the **admin channel**:
 - **🔴 Unexpected Shutdown** — if the bot detects it was not cleanly shut down (via a running-flag file), it posts a crash notification on the next startup with the last-known uptime
 
 This helps track bot restarts, crashes, planned maintenance, and quickly identify misconfiguration.
-

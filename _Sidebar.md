@@ -11,6 +11,7 @@
 - [Configuration](Configuration)
 - [Features](Features)
 - [Commands](Commands)
+- [Save Agent](Save-Agent)
 
 **Deployment**
 - [Hosting Guide](Hosting)

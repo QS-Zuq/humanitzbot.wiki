@@ -16,6 +16,9 @@ humanitzbot/
 │   ├── pvp-kills.json        # PvP kill history (last 50 kills)
 │   ├── server-settings.json  # Cached server INI (from SFTP)
 │   ├── day-counts.json       # Daily event counters (summary persistence)
+│   ├── humanitz.db           # SQLite database (structured save data)
+│   ├── player-locations.json # Player position history (map tracker)
+│   ├── map-calibration.json  # Web map coordinate calibration
 │   ├── dt-*.txt              # Game reference data (git-tracked)
 │   └── game-tables-raw.json  # Raw extracted game tables (git-tracked)
 ├── test/                     # Unit tests (node:test)
@@ -32,8 +35,9 @@ humanitzbot/
     ├── player-stats.js       # Log-based per-player stat tracker
     ├── playtime-tracker.js   # Cumulative playtime tracker
     ├── log-watcher.js        # SFTP log parser with daily threads
-    ├── save-parser.js        # UE4 GVAS binary save file parser
+    ├── save-parser.js        # Backward-compatible shim re-exporting from parsers/save-parser.js
     ├── player-embed.js       # Player stat embed builder
+    ├── player-map.js         # Player position tracker + map image generation
     ├── game-data.js          # Extracted game data (professions, afflictions, challenges)
     ├── auto-messages.js      # Periodic in-game broadcasts + join welcomes
     ├── pvp-scheduler.js      # Scheduled PvP toggling via SFTP + server restart
@@ -42,20 +46,37 @@ humanitzbot/
     ├── server-resources.js   # CPU/RAM/disk monitoring (Pterodactyl or SSH backend)
     ├── multi-server.js       # Multi-server manager (additional server instances)
     ├── deploy-commands.js    # Manual slash command registration script
+    ├── db/                   # SQLite database layer
+    │   ├── database.js       # better-sqlite3 wrapper with upsert/query helpers
+    │   └── schema.js         # Table definitions, migrations, and versioning
+    ├── game-server/          # Game server agent scripts
+    │   └── humanitz-agent.js  # Standalone save parser agent (auto-generated, deployed to game server)
+    ├── parsers/              # Save file parsing pipeline
+    │   ├── save-parser.js    # Comprehensive UE4 GVAS parser (players, world, structures, vehicles, etc.)
+    │   ├── gvas-reader.js    # Low-level GVAS binary reader
+    │   ├── save-service.js   # Save-to-DB orchestrator (direct / agent / auto modes)
+    │   ├── agent-builder.js  # Generates standalone agent script for game server deployment
+    │   └── game-reference.js # Seeds static game data into SQLite
+    ├── web-map/              # Interactive web map server
+    │   ├── server.js         # Express + Leaflet HTTP server
+    │   ├── auth.js           # Discord OAuth2 authentication with HMAC-signed cookies and role-based access
+    │   ├── dev-server.js     # Standalone development server for testing the web map UI without the full bot
+    │   └── public/           # Static assets (HTML, CSS, JS)
     └── commands/
         ├── server.js         # /server
         ├── players.js        # /players
         ├── playtime.js       # /playtime
         ├── playerstats.js    # /playerstats
+        ├── map.js            # /map (players, heatmap, trail, stats)
         ├── rcon.js           # /rcon (admin only)
-        ├── panel.js          # /panel (admin only)
+        ├── panel.js          # /qspanel (admin only)
         └── threads.js        # /threads (admin only)
 ```
 
 ## Module Reference
 
 ### Entry Point (`index.js`)
-Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the admin channel. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
+Creates the Discord client, loads slash commands, handles interactions (slash commands + persistent select menus), starts all modules on ready, and manages graceful shutdown. Initialises the SQLite database (`HumanitZDB`) and `SaveService` pipeline at startup. Features a dependency-aware startup system that checks each module's requirements (FTP credentials, channel IDs, parent module status) before starting it, and records the result as 🟢 Active, ⚫ Disabled, or 🟡 Skipped with a specific reason. Posts **Bot Online** / **Bot Offline** notification embeds with the full module status report to the admin channel. Handles `uncaughtException` and `unhandledRejection` for crash resilience.
 
 ### Config (`config.js`)
 Loads environment variables via `dotenv`. Validates required values (token, IDs, RCON). Provides typed config with defaults for all optional settings. Uses an `envBool(key, default)` helper for clean boolean toggle handling. Exports timezone-aware date helpers (`getToday()`, `getDateLabel()`, `formatTime()`) that all modules use for consistent daily thread boundaries and displayed times based on `BOT_TIMEZONE`.
@@ -103,8 +124,19 @@ Session-based playtime tracking. Periodic auto-save with rollback on failure. Pe
 ### Log Watcher (`log-watcher.js`)
 Connects to SFTP, polls `HMZLog.log` and `PlayerConnectedLog.txt` using partial downloads (byte offset). Parses all events, records stats, and posts to daily Discord threads. Daily threads are created by sending a starter embed message in the log channel and then calling `startThread()` on that message — this makes threads appear inline in the channel feed rather than only in the threads panel. Admin users listed in `ADMIN_USER_IDS` are automatically added to new threads so they stay visible. Falls back to the main log channel if thread creation fails. Timestamp regexes handle both standard years (`2026`) and comma-separated years (`2,026`) that some HumanitZ server builds produce. Batches build/loot/raid events to reduce spam. Tracks PvP damage→death correlation for kill attribution. Persists PvP kill history to `data/pvp-kills.json`. Runs a proactive midnight rollover check every 60 seconds to ensure daily summaries post promptly at midnight in the configured timezone.
 
-### Save Parser (`save-parser.js`)
-Reads UE4 GVAS binary format. Handles all UProperty types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set). Tracks player context by SteamID. Extracts kill stats, vitals, inventory, recipes, states, extended stats (bites, fish caught, 17 challenge categories), professions, and more. Also parses `Save_ClanData.sav`.
+### Save Parser (`save-parser.js` — shim)
+Backward-compatible shim that re-exports from `parsers/save-parser.js`. Maintained so that existing `require('./save-parser')` calls continue to work. Used by `player-stats-channel.js` for the existing merge pipeline.
+
+### Player Map (`player-map.js`)
+Tracks player positions from save file data and generates map overlay images. Used on-demand by the `/map` command and optional auto-post to `MAP_CHANNEL_ID` — it is **not** an auto-started module. Features:
+- Position history per player (last X/Y/Z, yaw, online status, timestamped trail)
+- Heatmap grid: aggregate position frequency across all players
+- Map overlay generation via `@napi-rs/canvas` — renders player markers, names, trails onto the game's island map image
+- Heatmap image generation — color-coded grid overlay showing activity density
+- Persists to `data/player-locations.json`
+- Summary stats (total tracked, online count, total data points)
+
+Powers the `/map` command and optional auto-post to `MAP_CHANNEL_ID`.
 
 ### Player Embed (`player-embed.js`)
 Builds detailed Discord embeds for individual player stats. Shared between `/playerstats` command and the persistent dropdown.
@@ -133,6 +165,48 @@ Manages additional game server instances beyond the primary `.env`-configured se
 ### Deploy Commands (`deploy-commands.js`)
 Standalone script for registering slash commands. Not needed in normal operation (commands auto-register on startup), but available for manual use.
 
+### Database (`db/database.js`)
+SQLite database wrapper using `better-sqlite3`. Features:
+- Auto-initialisation with table creation on first run
+- Schema versioning and migration support
+- WAL mode for concurrent reads during bot operation
+- Cached prepared statements for performance
+- Convenience upsert/query helpers for every data domain: players, clans, clan members, world state, structures, vehicles, companions, dead bodies, containers, loot actors, quests, server settings, and game reference tables
+
+### Database Schema (`db/schema.js`)
+Full SQLite schema definitions for structured save data. Tables: `players`, `clans`, `clan_members`, `world_state`, `structures`, `vehicles`, `companions`, `dead_bodies`, `containers`, `loot_actors`, `quests`, `server_settings`, `game_items`, `game_professions`, `game_afflictions`, `game_skills`, `game_challenges`, `game_recipes`, `game_quests`, `game_lore`, `game_loading_tips`. Includes schema versioning to handle migrations across bot updates.
+
+### Save Service (`parsers/save-service.js`)
+Orchestrates the save-file → database pipeline. Three operating modes:
+- **Direct**: SFTP download of the full ~60MB `.sav`, parsed locally (classic behavior)
+- **Agent**: Deploys a lightweight parser onto the game server — parses locally, writes a compact ~200-500KB JSON cache. Bot downloads only the cache. 97% less bandwidth.
+- **Auto** (default): Tries agent first, falls back to direct if the game server doesn't have Node.js or SSH exec.
+
+Agent execution strategies: SSH upload+exec, Pterodactyl panel command, external scheduler (none), or auto-cascade.
+
+### Save Parser — New (`parsers/save-parser.js`)
+Comprehensive UE4 GVAS parser that extracts all game data domains: players (stats, vitals, inventory, perks, recipes, challenges), world state, structures, vehicles, companions, dead bodies, containers, loot actors, quests. Writes structured output consumed by the database layer.
+
+### GVAS Reader (`parsers/gvas-reader.js`)
+Low-level binary reader for UE4 GVAS save format. Position-tracking Buffer wrapper with methods for all UE4 property types (Bool, Int, Float, String, Enum, Struct, Array, Map, Set, Guid, etc.).
+
+### Agent Builder (`parsers/agent-builder.js`)
+Generates the standalone `humanitz-agent.js` script by bundling the GVAS reader and save parser into a single zero-dependency Node.js file. The agent can be deployed to the game server via SSH/SFTP and run independently to produce the JSON cache.
+
+### Game Reference (`parsers/game-reference.js`)
+Seeds static game data (from `data/dt-*.txt` and `data/game-tables-raw.json`) into the SQLite database. Maps perk indices to profession names, affliction IDs to display names, item IDs to categories, etc.
+
+### Web Map Server (`web-map/server.js`)
+Standalone Express HTTP server serving an interactive Leaflet-based map. Features:
+- 4K game map as a tile layer
+- Live player positions from save data
+- Hover/click for player stats, inventory, vitals
+- Admin actions (kick/ban via RCON)
+- Calibration mode for coordinate mapping
+- API endpoints for player data, heatmaps, stats
+
+Not auto-started by the bot — run separately: `node src/web-map/server.js`.
+
 ## Data Flow
 
 ```
@@ -148,15 +222,26 @@ Game Server
     │   (ConnectedLog)
     │   (IDMapped.txt)
     │
-    ├── SFTP ──────────> player-stats-channel.js ─────> save-parser.js
+    ├── SFTP ──────────> player-stats-channel.js ─────> save-parser.js (legacy)
     │   (Save file)      (kill-tracker.json)
     │   (ClanData.sav)
     │
-    ├── SFTP ──────────> pvp-scheduler.js
-    │   (Settings.ini)    (PvP toggle + restart)
+    ├── SFTP ──────────> save-service.js ─────────────> parsers/save-parser.js
+    │   (Save file)      (direct mode)                  db/database.js → humanitz.db
+    │    or
+    ├── Agent ─────────> humanitz-agent.js ───────────> humanitz-cache.json
+    │   (on game server) (agent mode)                   ↓ (SFTP download)
+    │                                                   save-service.js → database.js
     │
-    ├── SFTP <──────────── auto-messages.js
-    │   (WelcomeMessage)   (writes rich-text join popup)
+    ├── SFTP ──────────> pvp-scheduler.js
+    │   (Settings.ini)   (PvP toggle + restart)
+    │
+    ├── SFTP <─────────── auto-messages.js
+    │   (WelcomeMessage)  (writes rich-text join popup)
+    │
+    ├── Save data ─────> player-map.js ───────────────> /map command
+    │   (positions)       (position history + heatmap)   MAP_CHANNEL_ID auto-post
+    │                                                    web-map/server.js (HTTP)
     │
     ├── Panel API ─────> panel-api.js ────────────────> panel-channel.js
     │   (Pterodactyl)     (power, backups, resources)   (admin dashboard)
@@ -180,3 +265,6 @@ Game Server
 | `data/message-ids.json` | Persisted Discord message IDs for server-status and player-stats embeds (survives restarts) |
 | `data/servers.json` | Multi-server configurations (additional server RCON/SFTP/channel settings) |
 | `data/servers/<id>/` | Per-server isolated data (player-stats, playtime, kill-tracker, etc.) |
+| `data/humanitz.db` | SQLite database — structured save data (players, clans, structures, vehicles, etc.) |
+| `data/player-locations.json` | Player position history for map tracker and heatmaps |
+| `data/map-calibration.json` | Web map coordinate calibration (world bounds → pixel mapping) |

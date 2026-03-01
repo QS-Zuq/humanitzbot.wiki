@@ -255,7 +255,6 @@ All 11 tracked event types, individually filterable:
 - Building destroyed
 - Damage taken
 - Admin access
-- Anticheat flag
 
 ### Filters
 - Event type toggles (click to enable/disable each type)

@@ -404,29 +404,6 @@ Execute raw SELECT queries against the database (read-only). Maximum 1,000 rows 
 
 ---
 
-## Anticheat (Admin)
-
-Anticheat flag browser for reviewing detected anomalies. Requires the anticheat module.
-
-### Flag Browser
-- Filterable by status (open, confirmed, dismissed, whitelisted)
-- Filterable by severity (info, low, medium, high, critical)
-- Filterable by player (SteamID) and detector type
-- Pagination
-
-### Flag Actions
-- **Confirm** — Mark a flag as a confirmed cheat
-- **Dismiss** — Mark as false positive
-- **Whitelist** — Whitelist the player for this detector
-
-### Player Risk Scores
-Overview of all players with their calculated risk scores.
-
-### Summary
-Quick counts: open flags, confirmed, dismissed, total.
-
----
-
 ## API Reference
 
 All endpoints are prefixed with `/api`. Rate limits are per-IP.
@@ -503,7 +480,3 @@ All endpoints are prefixed with `/api`. Rate limits are per-IP.
 | `POST` | `/api/panel/settings` | Write game server settings |
 | `GET` | `/api/panel/env` | Read .env configuration |
 | `POST` | `/api/panel/env` | Write .env keys |
-| `GET` | `/api/panel/anticheat/flags` | Anticheat flags |
-| `GET` | `/api/panel/anticheat/risk-scores` | Player risk scores |
-| `POST` | `/api/panel/anticheat/flags/:id/review` | Review anticheat flag |
-| `GET` | `/api/panel/anticheat/summary` | Anticheat summary counts |

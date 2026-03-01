@@ -53,8 +53,7 @@ humanitzbot/
 │   │   ├── server-scheduler.js   # Timed restarts + difficulty profiles
 │   │   ├── server-status.js      # Server status embed
 │   │   ├── server-status-embeds.js # Status embed templates
-│   │   ├── status-channels.js    # Voice channel dashboard
-│   │   └── anticheat-integration.js # Anticheat module interface
+│   │   └── status-channels.js    # Voice channel dashboard
 │   ├── parsers/                  # Data parsing
 │   │   ├── save-parser.js        # UE4 GVAS binary parser
 │   │   ├── gvas-reader.js        # Low-level binary reader
@@ -157,7 +156,7 @@ Current schema version: **13**. Auto-migration handles all upgrades transparentl
 
 | Table | Purpose |
 |---|---|
-| `activity_log` | All game events (11 types): connect, disconnect, death, PvP, build, loot, raid, damage, admin, anticheat |
+| `activity_log` | All game events (10 types): connect, disconnect, death, PvP, build, loot, raid, damage, admin |
 | `chat_log` | All chat messages with direction, player info, timestamps |
 | `players` | Player registry with 133 columns of cumulative stats |
 | `player_snapshots` | Periodic stat snapshots |

@@ -317,7 +317,7 @@ RCON terminal for sending commands directly to the game server.
   - `info` — Server information
   - `Players` — Player list
   - `save` — Force save
-  - `say <message>` — Server message
+  - `admin <message>` — Server message
   - `kick <steamid>` — Kick player
   - `ban <steamid>` — Ban player
 - Command history (up/down arrows)
@@ -455,7 +455,7 @@ All endpoints are prefixed with `/api`. Rate limits are per-IP.
 | Method | Path | Description |
 |---|---|---|
 | `POST` | `/api/admin/kick` | Kick player by SteamID |
-| `POST` | `/api/panel/chat/send` | Send in-game message via RCON |
+| `POST` | `/api/admin/message` | Send in-game message via RCON `admin` command |
 | `POST` | `/api/panel/refresh-snapshot` | Force save + re-poll + snapshot |
 
 ### Admin (Tier 3)

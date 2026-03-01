@@ -96,7 +96,7 @@ humanitzbot/
 | Source | Protocol | What It Provides |
 |---|---|---|
 | **RCON** | TCP | Live server queries: info, player list, chat, admin commands. Single connection with auto-reconnect. Sequential command queue to avoid overlap. Response caching to prevent flooding. |
-| **SFTP** | SSH | Log files (`HMZLog.log`, `PlayerConnectedLog.txt`, `PlayerIDMapped.txt`), save file (`Save_DedicatedSaveMP.sav`), server settings (`GameServerSettings.ini`), welcome file. Transient connections: each poll cycle opens and closes a new connection. |
+| **SFTP** | SSH | Log files (`HMZLog.log`, `PlayerConnectedLog.txt`, `PlayerIDMapped.txt`), save file (`Save_DedicatedSaveMP.sav`), server settings (`GameServerSettings.ini`), welcome file. Supports both legacy monolithic logs and the new `HZLogs/` per-restart rotation (auto-detected). Transient connections: each poll cycle opens and closes a new connection. |
 | **Save File** | Binary | UE4 GVAS format. Custom binary parser reads per-player kills, vitals, inventory, perks, recipes, clan data, world entities (structures, vehicles, horses, containers). ~60MB file parsed in seconds. |
 | **SQLite** | Local | `better-sqlite3` database. All activity, chat, player data, snapshots, game reference data. Source of truth for all features. Auto-migrating schema. |
 
@@ -121,7 +121,7 @@ Game Server ────────┤
 1. **DB-first**: All events are inserted into SQLite **before** being posted to Discord or served to the web panel.
 2. **Log-based stats**: LogWatcher polls SFTP → parses log lines → inserts into `activity_log` → also updates in-memory PlayerStats and PlaytimeTracker.
 3. **Save-based stats**: SaveService downloads save via SFTP → `parseSave()` returns per-player data → DiffEngine compares snapshots to detect changes → changes written to DB → rendered to Discord.
-4. **Chat**: ChatRelay polls RCON for chat → inserts into `chat_log` → posts to Discord. Discord messages are sent to game via RCON `say`.
+4. **Chat**: ChatRelay polls RCON `fetchchat` → strips timestamp prefixes and rich text tags → inserts into `chat_log` → posts to Discord. Discord and web panel messages are sent to game via RCON `admin` command.
 5. **Player identity**: `PlayerIDMapped.txt` maps SteamID64 ↔ name. Multiple modules maintain name lookups. Player resolution cross-validates and uses the most recent name.
 
 ## Module Lifecycle

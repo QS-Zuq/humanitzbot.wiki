@@ -62,6 +62,9 @@ The RCON password in `.env` must exactly match `RConPassword` in GameServerSetti
 ### Commands return empty
 Some RCON commands only work when players are online (e.g., `Players` returns empty with no players). This is normal game behavior.
 
+### `say` command not working
+The `say` RCON command was removed in a March 2026 game update. Use `admin <message>` instead. The bot and web panel handle this automatically.
+
 ### Timeout
 RCON uses TCP. If the connection frequently times out:
 - Check network latency between bot and game server

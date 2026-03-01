@@ -40,7 +40,7 @@ These are auto-discovered by the setup wizard and `npm run setup`. You only need
 
 | Key | Default |
 |---|---|
-| `FTP_LOG_PATH` | `/HumanitZServer/HMZLog.log` |
+| `FTP_LOG_PATH` | `/HumanitZServer/HMZLog.log` | Also supports `HZLogs/` per-restart logs (auto-detected) |
 | `FTP_CONNECT_LOG_PATH` | `/HumanitZServer/PlayerConnectedLog.txt` |
 | `FTP_ID_MAP_PATH` | `/HumanitZServer/PlayerIDMapped.txt` |
 | `FTP_SAVE_PATH` | `/HumanitZServer/Saved/SaveGames/SaveList/Default/Save_DedicatedSaveMP.sav` |

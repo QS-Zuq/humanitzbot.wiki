@@ -39,19 +39,21 @@ Updates voice channel names with live data (player count, in-game time). Require
 Bidirectional bridge between Discord and in-game chat:
 
 - In-game messages appear in Discord (with player name)
-- Discord messages are sent to the game via RCON
+- Discord and web panel messages are sent to the game via RCON `admin` command
+- Admin broadcast messages (welcome, difficulty announcements) are logged
 - Player joins and leaves are shown
 - Deaths are announced with cause attribution
 - Messages go into daily threads by default (`USE_CHAT_THREADS`)
 - All messages are logged to the `chat_log` database table with direction, player info, and timestamps
+- Rich text tags from the game (`<SP>`, `<FO>`, `<PR>`, `<CL>`) are stripped for clean Discord display
 
-Chat is polled via RCON every 10 seconds (`CHAT_POLL_INTERVAL`).
+Chat is polled via RCON `fetchchat` every 10 seconds (`CHAT_POLL_INTERVAL`). The parser handles both legacy and timestamp-prefixed output formats.
 
 ## Log Watcher
 
 **Channel:** `LOG_CHANNEL_ID` | **Toggle:** `ENABLE_LOG_WATCHER`
 
-Polls the game server's `HMZLog.log` and `PlayerConnectedLog.txt` via SFTP. Parses events and posts them to Discord:
+Polls the game server's log files via SFTP. Supports both legacy monolithic logs (`HMZLog.log`) and the newer `HZLogs/` directory with per-restart rotated files (auto-detected). Parses events and posts them to Discord:
 
 - **Kill feed** — Zombie kill batches ("PlayerA killed 5 zombies"). Configurable via `ENABLE_KILL_FEED`.
 - **PvP kills** — Attributed kills with weapon ("PlayerA killed PlayerB with Hunting Rifle"). Uses a damage tracking window to correlate damage events with deaths. Configurable via `ENABLE_PVP_KILL_FEED`.

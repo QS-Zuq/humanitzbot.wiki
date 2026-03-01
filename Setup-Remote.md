@@ -20,6 +20,8 @@ cd humanitzbot
 npm install
 ```
 
+> **Node.js required.** Download from [nodejs.org](https://nodejs.org/) if you don't have it. Verify with `node --version`.
+
 ## Get Your Credentials
 
 ### RCON
@@ -41,9 +43,33 @@ If your host is Bisect Hosting, see **[Bisect Hosting](Bisect-Hosting)** for whe
 
 ## Configure
 
+Open `.env` in a text editor:
+
+<details>
+<summary>Linux / macOS</summary>
+
 ```bash
 nano .env
 ```
+</details>
+
+<details>
+<summary>Windows (Command Prompt)</summary>
+
+```cmd
+notepad .env
+```
+</details>
+
+<details>
+<summary>Windows (PowerShell)</summary>
+
+```powershell
+notepad .env
+# or, if you have VS Code:
+code .env
+```
+</details>
 
 ```env
 # Discord (required)
@@ -116,6 +142,37 @@ WEB_MAP_CALLBACK_URL=http://your-bot-ip:3000/auth/callback
 The web panel runs on the bot's machine, not the game server. Use the bot machine's IP or domain in the callback URL.
 
 See [Web Panel](Web-Panel) for full documentation.
+
+## Keeping the Bot Running
+
+If you're running on a VPS or headless server, see **[VPS Setup — Run as a Service](Setup-VPS#run-as-a-service)** for systemd and pm2 instructions.
+
+<details>
+<summary>Windows</summary>
+
+Use pm2 (cross-platform) or run as a Windows service:
+
+```cmd
+npm install -g pm2
+pm2 start src/index.js --name humanitzbot
+pm2 save
+```
+
+Alternatively, use [NSSM](https://nssm.cc/) to wrap `node src/index.js` as a Windows service.
+</details>
+
+<details>
+<summary>macOS</summary>
+
+Use pm2 or create a launchd plist:
+
+```bash
+npm install -g pm2
+pm2 start src/index.js --name humanitzbot
+pm2 save
+pm2 startup
+```
+</details>
 
 ## Next Steps
 

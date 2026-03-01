@@ -38,11 +38,37 @@ cd humanitzbot
 npm install
 ```
 
+> **Node.js required.** Download from [nodejs.org](https://nodejs.org/) if you don't have it. Verify with `node --version`.
+
 ## Configure
+
+Open `.env` in a text editor:
+
+<details>
+<summary>Linux / macOS</summary>
 
 ```bash
 nano .env
 ```
+</details>
+
+<details>
+<summary>Windows (Command Prompt)</summary>
+
+```cmd
+notepad .env
+```
+</details>
+
+<details>
+<summary>Windows (PowerShell)</summary>
+
+```powershell
+notepad .env
+# or, if you have VS Code:
+code .env
+```
+</details>
 
 ```env
 # Discord (required)
@@ -72,6 +98,37 @@ npm start
 ```
 
 The bot connects to RCON and starts the enabled modules. SFTP-dependent modules are skipped automatically.
+
+## Keeping the Bot Running
+
+<details>
+<summary>Linux (systemd or pm2)</summary>
+
+See **[VPS Setup — Run as a Service](Setup-VPS#run-as-a-service)** for full systemd and pm2 instructions.
+</details>
+
+<details>
+<summary>Windows</summary>
+
+```cmd
+npm install -g pm2
+pm2 start src/index.js --name humanitzbot
+pm2 save
+```
+
+Or use [NSSM](https://nssm.cc/) to wrap `node src/index.js` as a Windows service.
+</details>
+
+<details>
+<summary>macOS</summary>
+
+```bash
+npm install -g pm2
+pm2 start src/index.js --name humanitzbot
+pm2 save
+pm2 startup
+```
+</details>
 
 ## Upgrading Later
 

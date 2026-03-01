@@ -22,11 +22,24 @@ npm install
 
 ## Configure
 
-On first run, the bot creates `.env` from the template. Open it:
+On first run, the bot creates `.env` from the template. Open it in a text editor:
+
+<details>
+<summary>Linux (terminal)</summary>
 
 ```bash
 nano .env
 ```
+</details>
+
+<details>
+<summary>If you have a desktop environment or VS Code</summary>
+
+```bash
+code .env
+# or any text editor — just edit the .env file in the project root
+```
+</details>
 
 Fill in the essentials:
 

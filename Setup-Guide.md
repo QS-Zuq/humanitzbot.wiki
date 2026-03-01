@@ -1,219 +1,85 @@
 # Setup Guide
 
-Step-by-step instructions to get the bot running. For hosting options see the [Hosting Guide](Hosting). For all `.env` options see [Configuration](Configuration).
+This page helps you pick the right setup path. The bot supports three deployment models depending on what access you have to your game server.
+
+## Which setup do I need?
+
+### I run everything on one machine (VPS or dedicated box)
+
+Your game server and the bot are on the same machine. You have full access to the filesystem, can install Node.js, and can connect to RCON on `localhost`.
+
+**→ [VPS / Self-Hosted Setup](Setup-VPS)**
+
+This is the recommended setup. You get every feature, the lowest latency, and the simplest configuration.
 
 ---
 
-**Contents**
-- [1. Create a Discord Bot](#1-create-a-discord-bot)
-- [2. Get Your Discord IDs](#2-get-your-discord-ids)
-- [3. Get RCON Details](#3-get-rcon-details)
-- [4. Get SFTP Details](#4-get-sftp-details)
-- [5. Configure the Bot](#5-configure-the-bot)
-- [6. Install & First Run](#6-install--first-run)
-- [Next Steps](#next-steps)
+### My game server is hosted somewhere else
+
+The game server runs on a hosting provider (Bisect Hosting, Nitrado, etc.) and the bot runs on a separate VPS or your local machine. You connect to the game server over the network via RCON and SFTP.
+
+**→ [Remote / Bisect Setup](Setup-Remote)**
+
+You get all features, but SFTP polling is slightly slower over the network. The setup wizard auto-discovers file paths so you don't need to find them manually.
+
+If your host is specifically Bisect Hosting, also see **[Bisect Hosting](Bisect-Hosting)** for platform-specific details.
 
 ---
 
-## 1. Create a Discord Bot
+### I only have RCON access
+
+Your host gives you RCON credentials but no SFTP or file access. This is common with some budget hosting providers.
+
+**→ [RCON Only Setup](Setup-RCON-Only)**
+
+You get server status, chat relay, basic player list, and RCON commands. No save file parsing, no activity logging, no player stats, no PvP scheduler. These features require SFTP.
+
+---
+
+## Before You Start
+
+All three setup paths need a Discord bot. If you don't have one yet:
+
+### Create a Discord Bot
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications)
-2. Click **New Application** and give it a name
-3. Go to the **Bot** tab and click **Reset Token** — copy the token
-4. Under **Privileged Gateway Intents**, enable **Message Content Intent**. If you plan to use `ADMIN_ROLE_IDS` for auto-joining daily threads, also enable **Server Members Intent**.
-5. Go to **OAuth2 → URL Generator**:
-   - Scopes: `bot`, `applications.commands`
-   - Permissions: `View Channels`, `Send Messages`, `Send Messages in Threads`, `Embed Links`, `Read Message History`, `Add Reactions`, `Manage Channels`, `Manage Messages`, `Manage Threads`, `Connect`, `Create Public Threads`, `Mention Everyone`
-6. Copy the generated URL and open it in your browser to invite the bot to your server
-
-> **Tip:** See the [Troubleshooting § Permission Checklist](Troubleshooting#permission-checklist) for what each permission is used for.
-
-## 2. Get Your Discord IDs
-
-Enable **Developer Mode** in Discord settings first (User Settings → Advanced → Developer Mode).
-
-| ID | How to get it |
-|----|--------------|
-| **Client ID** | Discord Developer Portal → your app → General Information |
-| **Guild ID** | Right-click your Discord server name → Copy Server ID |
-| **Admin Channel ID** | Right-click the channel → Copy Channel ID |
-| **Server Status Channel ID** | A dedicated channel for the live status embed |
-| **Player Stats Channel ID** | A dedicated channel for the stats embed + dropdowns |
-| **Chat Channel ID** *(optional)* | Separate channel for in-game chat relay. If omitted, chat goes to the admin channel |
-| **Log Channel ID** *(optional)* | Separate channel for activity log events. If omitted, events go to the admin channel |
-| **Admin User IDs** *(optional)* | Right-click user → Copy User ID. Comma-separated list for auto-joining daily threads |
-
-## 3. Get RCON Details
-
-1. Log in to your **game server** hosting panel
-2. Ensure **RCON** is enabled in the server settings
-3. Note the **RCON Password**
-4. Copy the RCON **IP** and **Port** separately — they go into different `.env` keys
-
-<details><summary><strong>Bisect Hosting</strong></summary>
-
-See the dedicated **[Bisect Hosting](Bisect-Hosting#2-get-rcon-credentials)** page for step-by-step RCON instructions with screenshots.
-
-</details>
-
-<details><summary><strong>Self-hosted / localhost</strong></summary>
-
-If you're running the game server on the same machine as the bot, use `127.0.0.1` as `RCON_HOST`. The default RCON port is `8888` unless you changed it in `GameServerSettings.ini`.
-
-</details>
-
-## 4. Get SFTP Details
-
-SFTP enables the bot's advanced features — activity logs, player stats, save file parsing, and PvP scheduling. **It's optional** — without SFTP the bot still works for chat relay, server status, and commands.
-
-> **You only need four values** (`FTP_HOST`, `FTP_PORT`, `FTP_USER`, `FTP_PASSWORD`) — the bot auto-discovers all file paths on first run.
-
-<details><summary><strong>Bisect Hosting</strong></summary>
-
-See the dedicated **[Bisect Hosting](Bisect-Hosting#3-get-sftp-credentials)** page for step-by-step SFTP instructions.
-
-</details>
-
-<details><summary><strong>Self-hosted / localhost</strong></summary>
-
-**Option A — Skip SFTP entirely.** Leave `FTP_HOST` blank. FTP-dependent modules are auto-skipped at startup.
-
-**Option B — Use SFTP for full features.** Install an SSH server (e.g. OpenSSH) on the game server machine:
-
-```env
-FTP_HOST=127.0.0.1
-FTP_PORT=22
-FTP_USER=your_os_username
-FTP_PASSWORD=your_os_password
-```
-
-</details>
-
-<details><summary><strong>Other hosting providers</strong></summary>
-
-Look for "SFTP" or "File Access" in your hosting panel. You need: **Host**, **Port** (usually `22` or `2022`), **Username**, and **Password**.
-
-If your host only provides FTP (not SFTP), the bot cannot connect — it requires SFTP (SSH-based file transfer).
-
-</details>
-
-## 5. Configure the Bot
-
-### Create the .env file
-
-<details><summary><strong>Linux / macOS</strong></summary>
-
-```bash
-cp .env.example .env
-nano .env   # or vim, VS Code, etc.
-```
-
-</details>
-
-<details><summary><strong>Windows</strong></summary>
-
-```cmd
-copy .env.example .env
-```
-
-Then open `.env` in Notepad or your preferred editor.
-
-</details>
-
-<details><summary><strong>Bisect Hosting / web file manager</strong></summary>
-
-In the file manager, create a new file called `.env` and paste the contents of `.env.example` into it. See the **[Bisect Hosting](Bisect-Hosting#5-create-your-env-file)** page for details.
-
-</details>
-
-### Minimum required settings
-
-```env
-DISCORD_TOKEN=your_bot_token
-DISCORD_CLIENT_ID=your_client_id
-DISCORD_GUILD_ID=your_guild_id
-ADMIN_CHANNEL_ID=your_admin_channel_id
-RCON_HOST=your_server_ip
-RCON_PORT=8888
-RCON_PASSWORD=your_rcon_password
-```
-
-### Add SFTP for full features (optional)
-
-```env
-FTP_HOST=your_sftp_host
-FTP_PORT=2022                      # Default for Bisect; self-hosted uses 22
-FTP_USER=your_sftp_username
-FTP_PASSWORD=your_sftp_password
-```
-
-> **File paths are auto-discovered** — you don't need to set `FTP_LOG_PATH`, `FTP_SAVE_PATH`, etc. unless auto-discovery fails.
-
-### Add channel IDs for specific features
-
-```env
-SERVER_STATUS_CHANNEL_ID=...   # Live server status embed
-PLAYER_STATS_CHANNEL_ID=...   # Player/clan stats + dropdowns
-LOG_CHANNEL_ID=...             # Activity log events
-CHAT_CHANNEL_ID=...            # In-game chat relay (optional, falls back to admin channel)
-PANEL_CHANNEL_ID=...           # Admin panel dashboard (optional)
-```
-
-### Optional: Server identity
-
-```env
-SERVER_NAME=MyServer           # Short label for daily thread titles and summaries
-GAME_PORT=7780                 # Game port shown on the server-status embed for direct connect
-```
-
-`SERVER_NAME` is especially useful when running multiple servers sharing a log channel — each server's threads and summaries include the name in brackets.
-
-> For the full list of every setting, toggle, and interval, see the **[Configuration](Configuration)** page.
-
-## 6. Install & First Run
-
-### Install Node.js (18+)
-
-Skip this if you're using Bisect Hosting (Node.js is pre-installed).
-
-| Platform | Install |
-|----------|---------|
-| **Windows** | Download the **LTS** installer from [nodejs.org](https://nodejs.org/) and run it |
-| **macOS** | `brew install node@22` or download from [nodejs.org](https://nodejs.org/) |
-| **Linux (Ubuntu/Debian)** | `curl -fsSL https://deb.nodesource.com/setup_22.x \| sudo -E bash -` then `sudo apt-get install -y nodejs` |
-
-Verify with: `node --version` (must be 18+)
-
-### Install and start
-
-```bash
-npm install
-npm start
-```
-
-Slash commands register **automatically** on startup — no manual step needed.
-
-### Import historical data (first run)
-
-If your server has existing players and you want to import their stats:
-
-1. Set `FIRST_RUN=true` in your `.env` (this is the default in `.env.example`)
-2. Start the bot — it will auto-discover SFTP paths, download logs, rebuild data files, and set `FIRST_RUN=false` when done
-3. No manual steps after — just restart normally
-
-> **Bisect Hosting:** You can't run terminal commands on Bisect. Just set `FIRST_RUN=true` in `.env` and click Start — the bot handles everything.
-
-> **Re-import anytime:** Set `FIRST_RUN=true` again to rebuild data from scratch. See [Setup Utility](Setup-Utility) for advanced options (`--find`, `--validate`, `--local`).
-
----
-
-## Next Steps
-
-| What | Page |
-|------|------|
-| Bisect-specific setup | **[Bisect Hosting](Bisect-Hosting)** — Complete guide for Bisect users |
-| Set up 24/7 hosting | **[Hosting Guide](Hosting)** — Linux VPS, Windows, macOS, Docker, PaaS |
-| Configure all features | **[Configuration](Configuration)** — Every `.env` setting, toggle, and interval |
-| Learn what each module does | **[Features](Features)** — Detailed feature breakdown |
-| See available commands | **[Commands](Commands)** — Slash commands + RCON reference |
-| Fix issues | **[Troubleshooting](Troubleshooting)** — Common problems and solutions |
+2. Click **New Application**, give it a name
+3. Go to **Bot** in the left sidebar
+4. Click **Reset Token** and copy the token — save it somewhere safe, you won't see it again
+5. Under **Privileged Gateway Intents**, enable:
+   - **Message Content Intent** (required for chat relay)
+   - **Server Members Intent** (only if you plan to use `ADMIN_ROLE_IDS`)
+6. Go to **OAuth2** in the left sidebar
+7. Under **Scopes**, check `bot` and `applications.commands`
+8. Under **Bot Permissions**, check:
+   - Send Messages
+   - Manage Messages
+   - Embed Links
+   - Read Message History
+   - Use Slash Commands
+   - Manage Threads
+   - Create Public Threads
+   - Send Messages in Threads
+   - Manage Channels (for voice channel status updates)
+9. Copy the generated URL and open it in your browser to invite the bot to your server
+
+You'll need three values from the Developer Portal:
+- **Bot Token** — from the Bot page
+- **Client ID** — from the General Information page (also called Application ID)
+- **Guild ID** — right-click your Discord server name → Copy Server ID (enable Developer Mode in Discord settings if you don't see this option)
+
+### Create Discord Channels
+
+Create these channels in your Discord server before setup. You'll enter their IDs during the setup wizard.
+
+| Channel | Purpose | Required? |
+|---|---|---|
+| **Panel** | Bot admin dashboard with controls and settings | Yes |
+| **Server Status** | Auto-updating server info embed | Optional |
+| **Player Stats** | Player leaderboard and stat profiles | Optional |
+| **Activity / Log** | Activity feed (kills, deaths, building, etc.) | Optional |
+| **Chat Relay** | Bidirectional in-game ↔ Discord chat | Optional |
+
+To get a channel ID: right-click the channel → Copy Channel ID.
+
+The panel channel is the only required channel. Everything else is optional and the bot will skip those features if the channel isn't configured.

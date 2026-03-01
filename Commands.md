@@ -1,109 +1,85 @@
 # Commands
 
----
-
-**Contents**
-- [Slash Commands](#slash-commands)
-- [Supported RCON Commands](#supported-rcon-commands)
-- [In-Game Commands](#in-game-commands)
-
----
-
 ## Slash Commands
 
-| Command | Description |
-|---------|-------------|
-| `/server` | Show server world info (time, season, weather, player count) |
-| `/players` | List all online players with playtime |
-| `/playtime [player]` | Playtime leaderboard, or look up a specific player by name |
-| `/playerstats` | Player activity stats overview with interactive dropdown |
-| `/map <subcommand>` | Show player positions on the game map (requires `ENABLE_PLAYER_MAP=true`) |
-| `/rcon <command>` | Send any raw RCON command (Admin only, ephemeral response) |
-| `/qspanel <subcommand>` | Server admin panel — power, console, backups, status (Admin only) |
-| `/threads [days]` | Rebuild daily activity summary threads from full log history (Admin only) |
+All slash commands are auto-registered when the bot starts. No manual deployment needed.
 
 ### /server
-Queries RCON `info` and `Players` commands. Shows all key:value fields returned by the server plus the online player count. If the bot has downloaded server settings via SFTP, parsed settings (from `GameServerSettings.ini`) are also shown. A random gameplay loading tip appears in the embed footer.
+
+Show server info, world state, and difficulty schedule.
+
+Queries the game server via RCON and displays:
+- Difficulty schedule (if server scheduler is enabled)
+- Server name, in-game time, season, weather, day
+- FPS, AI count, game version
+- Player count and online player names
+- Random loading tip in the footer
+
+**Permissions:** Everyone
 
 ### /players
-Lists all currently connected players with their playtime. Chunks into multiple fields if the list exceeds Discord's embed limits.
 
-### /playtime
-Without arguments, shows a top-20 leaderboard sorted by total playtime. With a player name, shows that player's total playtime, session count, and Steam ID. Player lookup uses **partial name matching** — searching "alex" will find "Alexander".
+Show online players on the server.
+
+Lists all currently connected players with their total playtime. Groups players into chunks of 15 if the server is busy.
+
+**Permissions:** Everyone
 
 ### /playerstats
-Shows a server-wide overview (total deaths, builds, raids, loots) with a dropdown to select individual players. Selecting a player shows their full stats from the **log data** (not the save file — for full merged stats, use the persistent player-stats channel dropdown instead). The dropdown has a 2-minute timeout.
 
-### /map
-Show player positions on the game map. Requires `ENABLE_PLAYER_MAP=true` and SFTP save file access. When `SHOW_COORDINATES_ADMIN_ONLY=true` (default), only administrators can use this command.
+View player activity stats (deaths, builds, raids, etc.).
 
-| Subcommand | Description |
-|------------|-------------|
-| `players` | Show current/last-known player positions on the map. Options: `offline` (include offline players, default true), `names` (show player names, default true) |
-| `heatmap` | Show player activity heatmap — visualizes where players spend time |
-| `trail <player>` | Show movement trail for a specific player (by name or Steam ID) |
-| `stats` | Show tracking statistics (players tracked, position updates, etc.) |
+Shows an overview of total stats across all players, then presents a select menu to view individual player profiles. Selecting a player shows their log-based stats (deaths, builds, loot, raids).
 
-> **Note:** The `players`, `heatmap`, and `trail` subcommands are currently under development. Only `/map stats` is fully functional at this time.
+**Permissions:** Everyone
 
-### /rcon
-Sends any raw RCON command and returns the response. Admin-only (requires Administrator permission). Response is ephemeral (only visible to the sender).
+### /playtime [player]
 
-**Blocked commands:** The following destructive commands are blocked from Discord for safety: `shutdown`, `quit`, `exit`, `RestartNow`, `QuickRestart`. Use the hosting panel or direct RCON for these.
+Show playtime leaderboard or look up a specific player.
 
-### /threads
-Downloads the full game log from SFTP and creates one daily activity summary thread per day in the log channel. Optionally specify the `days` argument to limit how many days back to rebuild. Useful for rebuilding thread history after a bot migration or data loss. Admin-only (requires Administrator permission). Requires SFTP credentials and `LOG_CHANNEL_ID` to be set.
+Without a player name: shows the top 20 playtime leaderboard with medals and session counts.
 
-> **Note:** Chat threads cannot be rebuilt because chat is polled in real-time via RCON and no historical chat data is stored.
+With a player name: fuzzy-matches the name and shows that player's rank, total playtime, and session count.
+
+**Permissions:** Everyone
+
+### /rcon \<command\>
+
+Send a raw RCON command to the server.
+
+Executes the command and returns the output. Response is truncated to 1,900 characters.
+
+**Blocked commands:** `shutdown`, `quit`, `exit`, `restartnow`, `quickrestart`, `cancelrestart`, `destroyall`, `destroy_all`, `wipe`, `reset`
+
+**Permissions:** Administrator
 
 ### /qspanel
-Server admin panel via Pterodactyl API. Requires `PANEL_SERVER_URL` and `PANEL_API_KEY` to be configured. Admin-only (requires Administrator permission).
+
+Server admin panel with subcommands for power control, console, and backups.
+
+Requires the Pterodactyl Panel API to be configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`).
 
 | Subcommand | Description |
-|------------|-------------|
-| `status` | Server power state, CPU/RAM/disk usage, host details |
-| `start` | Start the game server |
-| `stop` | Gracefully stop the game server |
-| `restart` | Restart the game server |
-| `kill` | Force-kill the server process (emergency only) |
-| `console <command>` | Send a console command via the hosting panel |
-| `backups` | List server backups with sizes and dates |
-| `backup-create [name]` | Create a new server backup |
-| `backup-delete <uuid>` | Delete a backup by its UUID |
-| `schedules` | List panel schedules (auto-restart, backups, etc.) |
+|---|---|
+| `/qspanel status` | Server power state, resources, and host details |
+| `/qspanel start` | Start the game server |
+| `/qspanel stop` | Gracefully stop the game server |
+| `/qspanel restart` | Restart the game server |
+| `/qspanel kill` | Force-kill the game server process (emergency only) |
+| `/qspanel console <command>` | Send a console command via the hosting panel |
+| `/qspanel backups` | List server backups |
+| `/qspanel backup [name]` | Create a new server backup with optional name |
+| `/qspanel delete <uuid>` | Delete a server backup by its UUID |
+| `/qspanel schedules` | List panel schedules (auto-restart, etc.) |
 
-> **Note:** For day-to-day server management, the persistent [Admin Panel Channel](Features#admin-panel-channel) provides a better experience with buttons and live-updating embeds.
+**Permissions:** Administrator
 
----
+### /threads [days]
 
-## Supported RCON Commands
+Rebuild daily activity summary threads from log history.
 
-Based on the [HumanitZ RCON documentation](https://help.bisecthosting.com/hc/en-us/articles/46144468611483):
+Downloads HMZLog.log and PlayerConnectedLog.txt via SFTP, re-parses all events, groups by date, and recreates summary threads. Optionally specify how many days back to rebuild (default: all).
 
-| Command | Description |
-|---------|-------------|
-| `info` | Prints current world information |
-| `Players` | Lists connected players (name + SteamID) |
-| `admin [message]` | Sends a message with [Admin] tag |
-| `fetchchat` | Fetches recent in-game chat messages |
-| `kick [SteamID]` | Kicks a player |
-| `ban [SteamID]` | Bans a player |
-| `unban [SteamID]` | Unbans a player |
-| `fetchbanned` | Lists banned SteamIDs |
-| `teleport [SteamID]` | Teleport to nearest spawn |
-| `unstuck [SteamID]` | Unstucks a player |
-| `season [name]` | Sets the current season |
-| `weather [name]` | Sets the current weather |
-| `restart [minutes]` | Restarts after X minutes |
-| `QuickRestart` | Restarts after 1 minute |
-| `RestartNow` | Restarts immediately |
-| `CancelRestart` | Cancels a pending restart |
-| `shutdown` | Shuts down immediately |
+Useful after data recovery or if threads get out of sync.
 
-All of these can be used from Discord via the `/rcon` command, except destructive commands (`shutdown`, `quit`, `exit`, `RestartNow`, `QuickRestart`) which are blocked for safety.
-
-## In-Game Commands
-
-| Command | Description |
-|---------|-------------|
-| `!admin [reason]` | Request admin assistance — triggers an @here ping in the daily chat thread |
+**Permissions:** Administrator

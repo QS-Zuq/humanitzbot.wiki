@@ -1,98 +1,162 @@
 # Troubleshooting
 
----
+Common issues and solutions.
 
-**Contents**
-- [Common Issues](#common-issues)
-- [Debugging Tips](#debugging-tips)
-- [Permission Checklist](#permission-checklist)
-- [Environment Variable Reference](#environment-variable-reference)
+## Bot Won't Start
 
-> **Using [BisectHosting](https://bisecthosting.com)?** See the dedicated **[Bisect Hosting](Bisect-Hosting)** guide for step-by-step setup, credential locations, and Bisect-specific troubleshooting.
+### "Missing or placeholder value for: discordToken"
+Your `.env` file has the default placeholder values. Replace `your_discord_bot_token_here` with your actual bot token.
 
----
+### "PANEL_CHANNEL_ID is required"
+The bot requires a panel channel. Create a channel in Discord, copy its ID, and set `PANEL_CHANNEL_ID` in `.env`.
 
-## Common Issues
+### ".env file created from template"
+The bot found no `.env` file and created one from `.env.example`. Open `.env` and fill in your credentials. This message is informational — the bot exits after creating the file so you can configure it.
 
-| Problem | Cause | Fix |
-|---------|-------|-----|
-| **Bot starts but no status channels appear** | Bot lacks Manage Channels permission, or `ENABLE_STATUS_CHANNELS=false` | The bot auto-creates the category and voice channel. Grant the bot **Manage Channels** and **Connect** permissions in the server. |
-| **Module shows 🟡 Skipped in online embed** | A required dependency is missing (channel ID, FTP creds, or parent module inactive) | The skip reason is shown in the embed and console log. Set the missing config value and restart. |
-| **RCON connection refused / times out** | Wrong host, port, or password; server firewall blocking the port | Verify `RCON_HOST`, `RCON_PORT`, `RCON_PASSWORD` in `.env`. Ensure the RCON port (default 8888 for HumanitZ) is open on the server. |
-| **Chat relay shows no messages** | `ADMIN_CHANNEL_ID` not set, or the bot isn't polling yet | Set `ADMIN_CHANNEL_ID` to your relay channel. The relay starts polling once the RCON connection is established. |
-| **Player stats embed is empty** | Save file not accessible via SFTP, or path is wrong | Verify `FTP_*` and `FTP_SAVE_PATH` settings. Use `node setup.js --find` to explore the SFTP directory. |
-| **"Unknown interaction" on slash commands** | Commands not registered, or a stale cache | Run `node src/deploy-commands.js` manually, or restart the bot (commands auto-register on startup). Discord may cache old commands for up to 1 hour. |
-| **SFTP log watcher not posting events** | Wrong log path, or SFTP credentials invalid | Check `FTP_LOG_PATH` and `FTP_CONNECT_LOG_PATH`. Test with `node setup.js --find`. |
-| **SFTP connection refused** | Wrong host, port, or credentials | SFTP creds come from the **game server** panel, not the bot hosting panel. On Bisect: Files tab → SFTP button → popup. Port is usually `2022`, not `22`. See [Bisect Hosting § SFTP](Bisect-Hosting#3-get-sftp-credentials) or [Setup Guide § SFTP](Setup-Guide#4-get-sftp-details). |
-| **"Can't find .env" on Bisect** | Bisect has no terminal for `cp .env.example .env` | In the Bisect File Manager, create a new file called `.env`, then copy-paste the contents from `.env.example` into it. See [Bisect Hosting § Create .env](Bisect-Hosting#5-create-your-env-file). |
-| **Bot crashes with "Missing token"** | `.env` file missing or `DISCORD_TOKEN` not set | Copy `.env.example` to `.env` and fill in all required values. See the [Setup Guide](Setup-Guide). |
-| **"node: command not found" / wrong Node version on Bisect** | Bisect Hosting startup is using an old or missing Node.js image | Go to **Startup** in the Bisect panel and change the **Docker Image / Node Version** to **Node.js 18+**. The bot requires v18 or higher. See [Bisect Hosting § Managing](Bisect-Hosting#managing-your-bot). |
-| **0 events parsed / all peaks 0 / log watcher sees no events** | HumanitZ timestamp has a comma in the year (e.g. `2,026` instead of `2026`) | Fixed in latest version — `git pull` to get the timestamp regex fix. Set `FIRST_RUN=true` and restart to re-import data. |
-| **Kill Feed / PvP Kill Feed not posting** | Log Watcher is disabled or failed to start | These are sub-features of Log Watcher. Check that `ENABLE_LOG_WATCHER=true`, FTP credentials are set, and `LOG_CHANNEL_ID` is configured. |
-| **Bot Online embed not visible** | Log Watcher is inactive AND `ADMIN_CHANNEL_ID` is not set, or the bot lacks **Send Messages** permission | The embed posts to the daily activity thread (visible inline in the log channel) when Log Watcher is active, or falls back to the admin channel. Ensure at least one is configured and the bot has **Send Messages** permission. |
-| **Daily threads keep hiding / collapsing** | Discord auto-hides threads for users who haven't joined them | Set `ADMIN_USER_IDS` in `.env` with the Discord user IDs of admins (comma-separated). The bot will auto-join them to every new daily thread. Existing threads require manually clicking to join. |
-| **FIRST_RUN keeps re-running** | `.env` is read-only or auto-update failed | Check console for errors writing to `.env`. On Bisect, ensure the file is writable. Manually set `FIRST_RUN=false` if needed. See [Bisect Hosting § Troubleshooting](Bisect-Hosting#troubleshooting). |
-| **Panel channel shows no embeds** | `PANEL_CHANNEL_ID` not set, or bot lacks permissions | Set `PANEL_CHANNEL_ID` in `.env`. The bot needs **Send Messages**, **Embed Links**, and **Read Message History** in the panel channel. |
-| **Panel shows "No panel API" / no server panel** | Panel API not configured | Set `PANEL_SERVER_URL` (full Pterodactyl URL) and `PANEL_API_KEY` (client API key). Without these, only the Bot Controls embed is shown. |
-| **Per-day PvP hours not working** | Env var format wrong or typo in day name | Use `HH:MM-HH:MM` format (e.g. `PVP_HOURS_FRI=20:00-02:00`). Check console logs at startup for "Per-day PvP overrides" confirmation. |
+### Module not starting
+Most modules have dependencies:
+- SFTP modules (log watcher, player stats, activity log, PvP scheduler) require `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`
+- Save-based modules require SFTP + a valid save file path
+- Panel API features require `PANEL_SERVER_URL` + `PANEL_API_KEY`
+- Web panel requires `WEB_MAP_PORT`
 
-> **Bisect Hosting users:** See the dedicated [Bisect Hosting](Bisect-Hosting) page for Bisect-specific setup, RCON/SFTP credentials, file management, and common issues.
+Modules log why they skipped on startup. Check the console output.
 
-## Debugging Tips
+## RCON
 
-### Enable verbose logging
-The bot prefixes all console output with `[BOT]`, `[RCON]`, `[SFTP]`, `[CHAT]`, etc. Run it in a terminal to see live output:
-```bash
-node src/index.js
+### Connection refused
+- Verify the game server is running
+- Check `RCONEnabled=true` in GameServerSettings.ini
+- Verify the port (`RCON_PORT`) matches `RCONPort` in GameServerSettings.ini
+- If the bot is on the same machine, use `127.0.0.1` as `RCON_HOST`
+- Check firewall rules: RCON port must be accessible from the bot's machine
+
+### Authentication failed
+The RCON password in `.env` must exactly match `RConPassword` in GameServerSettings.ini (case-sensitive).
+
+### Commands return empty
+Some RCON commands only work when players are online (e.g., `Players` returns empty with no players). This is normal game behavior.
+
+### Timeout
+RCON uses TCP. If the connection frequently times out:
+- Check network latency between bot and game server
+- The bot auto-reconnects on connection loss
+- If the game server is under heavy load, RCON may be slow to respond
+
+## SFTP
+
+### Connection refused
+- Verify the SFTP host and port. Common ports: 22, 2022, 8821.
+- Check that the game server or host allows SFTP connections.
+- Some hosts require you to enable SFTP separately.
+
+### Authentication failed
+- Double-check username and password
+- For SSH key auth: verify `FTP_PRIVATE_KEY_PATH` points to the correct private key file
+- Some hosts use your panel account password for SFTP
+
+### File not found
+- Run `npm run setup:find` to auto-discover file paths
+- The setup wizard also auto-discovers paths during SFTP setup
+- Check your host's file manager to find the actual paths
+- If your host has a non-standard root, set `FTP_BASE_PATH`
+
+### Permission denied
+- The SFTP user needs read access to log files and the save file
+- For PvP scheduler and welcome file: write access to `GameServerSettings.ini` and `WelcomeMessage.txt`
+- Some hosts restrict write access to certain directories
+
+## Discord
+
+### Bot not responding to slash commands
+- Verify the bot is online in Discord (check the panel channel)
+- Commands are auto-registered on startup. If they don't appear, wait a few minutes (Discord caches command registration)
+- Check that the bot has the `applications.commands` scope in your invite URL
+
+### Missing permissions
+The bot needs these permissions in channels it uses:
+- Send Messages, Embed Links, Read Message History
+- Manage Messages (for cleaning old embeds)
+- Manage Threads, Create Public Threads, Send Messages in Threads
+- Manage Channels (for voice channel status updates)
+
+### Embeds not updating
+- Server status embed refreshes every 30s by default
+- Player stats refresh on save poll (5 min by default, 90s with agent)
+- If embeds are stuck, check the bot's console output for errors
+- The bot deletes and reposts embeds on startup — a restart refreshes everything
+
+### Duplicate embeds
+If you see duplicate embeds after a restart, the bot failed to clean old messages. This can happen if:
+- The bot was restarted very quickly (within seconds)
+- The bot lost permission to delete messages
+- The channel was changed while the bot was offline
+
+Run `NUKE_BOT=true` in `.env` and restart to wipe all bot messages and start fresh. It resets itself to `false` after running.
+
+## Web Panel
+
+### "No redirect URI" error on login
+Add your callback URL (`http://your-ip:port/auth/callback`) to the Discord Developer Portal → OAuth2 → Redirects. It must exactly match `WEB_MAP_CALLBACK_URL` in `.env`.
+
+### Logged in but no access
+- Check your Discord role matches the configured tier roles
+- With no `WEB_PANEL_SURVIVOR_ROLES` set, any guild member gets survivor access
+- Admin access requires the Discord Administrator permission or a role in `WEB_PANEL_ADMIN_ROLES`
+- Try `/auth/refresh` to re-check your roles without logging out
+
+### Session lost on restart
+Set `WEB_MAP_SESSION_SECRET` to a fixed value in `.env`. Without it, sessions are signed with an auto-generated secret that changes on each restart.
+
+### Map not showing positions
+- The map requires save file parsing (SFTP configured)
+- Map positions need calibration. Go to the map tab as admin, use the calibration tool.
+- If positions are offset, recalibrate with two known reference points.
+
+## Save Parser
+
+### Parse errors
+- The save file format changes with game updates. Check for bot updates.
+- Corrupted save files will fail to parse. The bot logs the error and retries on the next poll.
+
+### Stale data
+- Check `SAVE_POLL_INTERVAL` — default is 5 minutes
+- With the agent: check `AGENT_POLL_INTERVAL` — default is 90 seconds
+- Verify the game server is auto-saving (check GameServerSettings.ini)
+
+## Performance
+
+### High memory usage
+- The bot typically uses 100–300MB depending on server population and save file size
+- SQLite is efficient but large databases (many months of data) grow. The DB file is in `data/humanitzbot.db`.
+- Snapshot tables grow over time. Consider lowering `SAVE_POLL_INTERVAL` if disk space is a concern.
+
+### Slow SFTP polling
+- The full save file is ~60MB. Over a network, this can take seconds.
+- Use the [Save Agent](Save-Agent) to reduce transfer size to ~200–500KB.
+- Increase poll intervals if bandwidth is limited.
+
+## Factory Reset
+
+If something is fundamentally broken, reset everything:
+
+```env
+NUKE_BOT=true
 ```
 
-### Test RCON independently
-Use the `/rcon` slash command (admin only) to send a raw command and see the response. Good test commands:
-- `info` — server info
-- `Players` — online player list
-- `fetchchat` — latest chat messages
+Restart the bot. This:
+1. Deletes all bot messages from all configured channels
+2. Deletes all daily threads created by the bot
+3. Deletes local data files
+4. Re-imports from server logs
+5. Rebuilds the database
+6. Sets itself back to `false`
 
-### Test SFTP paths
-```bash
-node setup.js --find
-```
-This will connect to SFTP and print the directory tree, helping you find the correct paths.
+Your `.env` settings are preserved. Only bot-created content is wiped.
 
-### Validate data integrity
-```bash
-node setup.js --validate
-```
-Downloads fresh logs and compares against your existing `data/` files. Reports any discrepancies without overwriting.
+## Getting Help
 
-### Reset data files
-Delete the files in `data/` and run:
-```bash
-node setup.js
-```
-This will re-download everything from the server and rebuild from scratch.
-
-## Permission Checklist
-
-The bot requires these Discord permissions:
-
-| Permission | Used By |
-|-----------|---------|
-| View Channels | All modules — bot must be able to see channels it operates in |
-| Send Messages | Chat relay, log watcher, server status, player stats, PvP scheduler |
-| Send Messages in Threads | Daily activity threads, chat relay threads |
-| Embed Links | Server status, player stats, all embeds |
-| Read Message History | Chat relay thread search, server status + player stats message cleanup |
-| Add Reactions | Chat relay (✅/❌ on outbound admin messages) |
-| Manage Channels | Status voice channel creation/renaming |
-| Manage Messages | Server status + player stats (deletes old bot messages on startup) |
-| Manage Threads | Chat relay + log watcher (unarchives yesterday's thread on restart) |
-| Connect | Status voice channels (locked, display only) |
-| Create Public Threads | Daily activity threads, chat relay threads |
-| Mention Everyone | Chat relay (!admin alerts send @here ping) |
-| Use Application Commands | Slash command support (user-facing, configure per role) |
-
-> **Panel Channel:** The panel channel should be restricted to admins using Discord's channel permissions. All panel interactions require the `Administrator` Discord permission.
-
-## Environment Variable Reference
-
-See the **[Configuration](Configuration)** page for the full list of every `.env` variable, toggle, and interval.
+1. Check the bot's console output — it logs detailed error messages
+2. Run `npm test` to verify the installation is healthy
+3. Check the panel channel diagnostics (uptime, memory, RCON/SFTP status)
+4. Open an issue on [GitHub](https://github.com/QS-Zuq/humanitzbot/issues)

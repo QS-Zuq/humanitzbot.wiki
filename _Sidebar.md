@@ -1,21 +1,20 @@
 **[Home](Home)**
 
----
-
 **Getting Started**
-- [Setup Guide](Setup-Guide)
-- [Bisect Hosting](Bisect-Hosting)
-- [Setup Utility](Setup-Utility)
+* [Setup Guide](Setup-Guide)
+  * [VPS / Self-Hosted](Setup-VPS)
+  * [Remote / Bisect](Setup-Remote)
+  * [RCON Only](Setup-RCON-Only)
+* [Bisect Hosting](Bisect-Hosting)
+* [Configuration](Configuration)
+
+**Usage**
+* [Features](Features)
+* [Commands](Commands)
+* [Web Panel](Web-Panel)
 
 **Reference**
-- [Configuration](Configuration)
-- [Features](Features)
-- [Commands](Commands)
-- [Save Agent](Save-Agent)
-
-**Deployment**
-- [Hosting Guide](Hosting)
-- [Architecture](Architecture)
-
-**Help**
-- [Troubleshooting](Troubleshooting)
+* [Architecture](Architecture)
+* [Save Agent](Save-Agent)
+* [Server Scheduler](Server-Scheduler)
+* [Troubleshooting](Troubleshooting)

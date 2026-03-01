@@ -1,32 +1,52 @@
-# HumanitZ Discord Bot
+# HumanitZ Bot
 
-A comprehensive Discord bot for HumanitZ dedicated servers. Connects via RCON for live server data, SFTP for log parsing and save file analysis, and provides a full dashboard experience with player stats, clan tracking, bidirectional chat, and more.
+Discord bot and web panel for HumanitZ dedicated servers. Tracks player stats, relays chat, logs activity, parses save files, and provides a full browser-based admin dashboard.
 
-## See It Live
+## What You Get
 
-| | |
+- **Server status** embed that updates automatically
+- **Chat relay** between Discord and in-game
+- **Activity feed** with kills, deaths, PvP, building, looting, raids
+- **Player profiles** with kills, inventory, skills, vitals, recipes, challenges
+- **Live web map** with player positions, structures, vehicles, containers
+- **13-tab web panel** with Discord OAuth and role-based access
+- **PvP scheduler** with per-day overrides and automatic server restarts
+- **Server scheduler** with timed restarts and difficulty profiles
+- **Multi-server** support from a single bot instance
+- **718 items, 122 buildings, 154 recipes, 68 loot tables** all queryable from the database
+
+## Requirements
+
+| Requirement | Minimum |
 |---|---|
-| **Server** | `[EU] Howyagarn Newbies - PVE - Low Zombies / Long Seasons` |
-| **Direct Connect** | `66.248.194.203:9098` |
-| **Discord** | [Discord.gg/Dp2M2CaQhj](https://discord.gg/Dp2M2CaQhj) |
+| Node.js | 18+ (22 recommended) |
+| Discord bot | Token from the [Developer Portal](https://discord.com/developers/applications) |
+| HumanitZ server | Dedicated server with RCON enabled |
 
-## Pages
-
-- **[Setup Guide](Setup-Guide)** — Bot creation, credentials, and first run
-- **[Bisect Hosting](Bisect-Hosting)** — Complete Bisect-specific setup, credentials, and troubleshooting
-- **[Hosting Guide](Hosting)** — Run 24/7 on Bisect, Linux VPS, Windows, macOS, Docker, or PaaS
-- **[Configuration](Configuration)** — Complete `.env` reference — every toggle, interval, and channel ID
-- **[Features](Features)** — Detailed breakdown of every feature and how it works
-- **[Commands](Commands)** — Slash commands and supported RCON commands
-- **[Architecture](Architecture)** — Project structure, data flow, and module reference
-- **[Setup Utility](Setup-Utility)** — First-run data import, validation, and recovery
-- **[Troubleshooting](Troubleshooting)** — Common issues and solutions
+**SFTP access** is optional but needed for save file parsing, player stats, activity logging, PvP scheduling, and the full web panel experience.
 
 ## Quick Start
 
-```bash
-npm install
-npm start               # Slash commands register automatically
+Pick your setup type and follow the guide:
+
+| I have... | Guide |
+|---|---|
+| A VPS where both the game server and bot run | **[VPS / Self-Hosted](Setup-VPS)** |
+| A game server hosted elsewhere (Bisect, Nitrado, etc.) and the bot runs separately | **[Remote / Bisect](Setup-Remote)** |
+| Only RCON access, no file access to the server | **[RCON Only](Setup-RCON-Only)** |
+
+> **Recommended setup:** Run the game server, bot, and web panel all on one VPS. This gives you the lowest latency, simplest networking, and access to every feature. For VPS hosting, we recommend [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting). Bare minimum for game server + bot + web panel: **4 CPU cores, 8GB RAM, 40GB disk** (6 cores / 16GB recommended for a comfortable margin).
+
+If you're already running on Bisect Hosting, see the **[Bisect Hosting](Bisect-Hosting)** page for platform-specific setup.
+
+## How It Works
+
+```
+Game Server ──RCON──► Bot ──► SQLite DB ──► Discord Embeds
+      │                │                       Web Panel
+      └──SFTP──────────┘
 ```
 
-Copy `.env.example` to `.env` first — see the [Setup Guide](Setup-Guide#5-configure-the-bot) for minimum required settings, the [Configuration](Configuration) page for all options, and the [Hosting Guide](Hosting) for platform-specific deployment.
+The bot connects to your game server over RCON (live queries) and SFTP (log files + save file). Everything gets stored in a local SQLite database. Discord embeds and the web panel read from the database. The DB is the source of truth.
+
+For technical details, see [Architecture](Architecture).

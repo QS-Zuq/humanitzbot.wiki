@@ -2,7 +2,7 @@
 
 Platform-specific setup details for Bisect Hosting customers. This page supplements the main setup guides.
 
-> **Recommended:** For the best experience, run your game server, bot, and web panel from a single [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting). Minimum specs for all three: **4 cores, 8GB RAM, 40GB disk**. Recommended: 6 cores, 16GB RAM, 80GB+ disk. This gives you localhost RCON, full SFTP access, and the lowest latency. Follow the **[VPS Setup](Setup-VPS)** guide.
+> **Recommended:** For the best experience, run your game server, bot, and web panel from a single [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting). Recommended specs: **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** (16TB bandwidth). This gives you localhost RCON, full SFTP access, and the lowest latency. Follow the **[VPS Setup](Setup-VPS)** guide.
 
 If your game server is on Bisect's game server hosting (not VPS), follow the **[Remote Setup](Setup-Remote)** guide and use the credentials below.
 

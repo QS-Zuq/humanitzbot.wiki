@@ -2,6 +2,8 @@
 
 Your game server and bot run on the same machine. This is the recommended setup.
 
+> **Recommended VPS specs:** 6 vCores (3.8GHz+), 16GB RAM, 160GB NVMe, 16TB bandwidth. [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting) offers this tier.
+
 ## Prerequisites
 
 - A VPS or dedicated server running Linux (Ubuntu 22.04+ recommended)

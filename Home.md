@@ -35,7 +35,7 @@ Pick your setup type and follow the guide:
 | A game server hosted elsewhere (Bisect, Nitrado, etc.) and the bot runs separately | **[Remote / Bisect](Setup-Remote)** |
 | Only RCON access, no file access to the server | **[RCON Only](Setup-RCON-Only)** |
 
-> **Recommended setup:** Run the game server, bot, and web panel all on one VPS. This gives you the lowest latency, simplest networking, and access to every feature. For VPS hosting, we recommend [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting). Bare minimum for game server + bot + web panel: **4 CPU cores, 8GB RAM, 40GB disk** (6 cores / 16GB recommended for a comfortable margin).
+> **Recommended setup:** Run the game server, bot, and web panel all on one VPS. This gives you the lowest latency, simplest networking, and access to every feature. For VPS hosting, we recommend [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting) — their **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** plan is what we run and recommend.
 
 If you're already running on Bisect Hosting, see the **[Bisect Hosting](Bisect-Hosting)** page for platform-specific setup.
 
@@ -50,3 +50,7 @@ Game Server ──RCON──► Bot ──► SQLite DB ──► Discord Embeds
 The bot connects to your game server over RCON (live queries) and SFTP (log files + save file). Everything gets stored in a local SQLite database. Discord embeds and the web panel read from the database. The DB is the source of truth.
 
 For technical details, see [Architecture](Architecture).
+
+## Support
+
+If this project is useful to you, consider [buying me a coffee](https://buymeacoffee.com/qszuq).

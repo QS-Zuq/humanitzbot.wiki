@@ -6,11 +6,34 @@ Your game server and bot run on the same machine. This is the recommended setup.
 
 ## Prerequisites
 
-- A VPS or dedicated server running Linux (Ubuntu 22.04+ recommended)
+- A VPS or dedicated server running Linux (Ubuntu 22.04+, Debian 12+, or similar)
 - HumanitZ dedicated server installed and running
 - RCON enabled in `GameServerSettings.ini` (`RCONEnabled=true`, `RCONPort=8888`)
 - Node.js 18+ installed (`node --version` to check)
 - Git installed
+
+<details>
+<summary>Installing Node.js on Debian / Proxmox / Ubuntu</summary>
+
+Most distros ship an outdated Node.js. Use the NodeSource repository to get Node.js 22:
+
+```bash
+# Install prerequisites
+sudo apt update && sudo apt install -y curl git
+
+# Add NodeSource repo and install Node.js 22
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Verify
+node --version   # should show v22.x.x
+npm --version    # should show 10.x.x
+```
+
+**Proxmox LXC containers:** If running the bot in a Proxmox LXC container, use a Debian 12 (Bookworm) template. The above NodeSource method works identically inside LXC. Make sure the container has outbound internet access for `npm install` and Discord API.
+
+If `curl` isn't available, install it first with `apt install curl`.
+</details>
 
 ## Install
 
@@ -20,28 +43,75 @@ cd humanitzbot
 npm install
 ```
 
-## Configure
+## First Run
 
-On first run, the bot creates `.env` from the template. Open it in a text editor:
+There are two ways to configure the bot: the **setup wizard** (recommended) or **manual editing**.
 
-<details>
-<summary>Linux (terminal)</summary>
+### Option A: Setup Wizard (recommended)
+
+The wizard handles RCON, SFTP, and channel assignment through an interactive Discord panel. You just need to give it enough to log in.
+
+**Step 1 — Generate the `.env` file:**
+
+```bash
+npm start
+```
+
+The bot creates `.env` from `.env.example` and exits immediately with this message:
+
+```
+══════════════════════════════════════════════════════════
+  .env file created from template.
+  Open .env and set your Discord credentials...
+══════════════════════════════════════════════════════════
+```
+
+This is expected. The bot exits so you can edit the file.
+
+**Step 2 — Set your Discord credentials:**
+
+Open `.env` in a text editor:
 
 ```bash
 nano .env
 ```
-</details>
 
-<details>
-<summary>If you have a desktop environment or VS Code</summary>
+Set only these four values:
+
+```env
+DISCORD_TOKEN=your_bot_token
+DISCORD_CLIENT_ID=your_client_id
+DISCORD_GUILD_ID=your_guild_id
+PANEL_CHANNEL_ID=your_panel_channel_id
+```
+
+Save and close. Leave everything else as-is — the wizard will handle RCON, SFTP, channels, and file paths.
+
+**Step 3 — Start the bot:**
 
 ```bash
-code .env
-# or any text editor — just edit the .env file in the project root
+npm start
 ```
-</details>
 
-Fill in the essentials:
+The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** as an interactive embed in your panel channel:
+
+1. **Hosting profile** — Choose "VPS / Self-hosted"
+2. **RCON** — Enter host (`127.0.0.1`), port (`8888`), password. The bot tests the connection live.
+3. **SFTP** — Enter host (`127.0.0.1`), port (`22`), username, password. The bot connects, searches for game files, and auto-discovers all paths.
+4. **Channels** — Enter channel IDs for server status, player stats, activity log, and chat relay (all optional).
+5. **Apply** — The bot writes all settings to `.env` and restarts with the full configuration.
+
+After the wizard completes, everything is configured. The bot restarts, imports server data, and starts posting to your channels.
+
+---
+
+### Option B: Manual Configuration
+
+If you prefer to set everything in `.env` yourself, run `npm start` once to generate the file (it exits after creating it), then fill in all values:
+
+```bash
+nano .env
+```
 
 ```env
 # Discord (required)
@@ -69,19 +139,15 @@ For SSH key authentication instead of password:
 FTP_PRIVATE_KEY_PATH=/home/youruser/.ssh/id_rsa
 ```
 
-Save and close.
+Save and close. See [Configuration](Configuration) for the full reference of every setting.
 
-See [Configuration](Configuration) for the full reference of every setting.
-
-## First Run
+Then start the bot:
 
 ```bash
 npm start
 ```
 
-If RCON credentials are valid, the bot connects and starts immediately. If SFTP is configured, it runs auto-discovery to find your game files.
-
-If RCON isn't configured or has placeholder values, the bot starts in **setup wizard mode** — an interactive panel in your Discord panel channel that walks you through connecting RCON, SFTP, and assigning channels. Follow the prompts.
+If all credentials are valid, the bot connects and starts immediately. SFTP file paths are auto-discovered on first connection — you don't need to set them manually.
 
 ### Setup Utility (optional)
 

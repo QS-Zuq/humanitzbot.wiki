@@ -10,6 +10,27 @@ Your game server is hosted by a provider and the bot runs on a separate machine 
 - Your game server's RCON credentials (host, port, password)
 - SFTP credentials from your hosting provider
 
+<details>
+<summary>Installing Node.js on Debian / Proxmox / Ubuntu</summary>
+
+Most distros ship an outdated Node.js. Use the NodeSource repository to get Node.js 22:
+
+```bash
+sudo apt update && sudo apt install -y curl git
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+node --version   # should show v22.x.x
+```
+
+**Proxmox LXC containers:** Use a Debian 12 template. Works identically inside LXC.
+</details>
+
+<details>
+<summary>Windows</summary>
+
+Download the LTS installer from [nodejs.org](https://nodejs.org/). Git from [git-scm.com](https://git-scm.com/). Verify with `node --version` and `git --version` in your terminal.
+</details>
+
 ## Install
 
 On the machine where the bot will run:
@@ -43,7 +64,81 @@ If your host is Bisect Hosting, see **[Bisect Hosting](Bisect-Hosting)** for whe
 
 ## Configure
 
-Open `.env` in a text editor:
+There are two ways to configure the bot: the **setup wizard** (recommended) or **manual editing**.
+
+## First Run
+
+### Option A: Setup Wizard (recommended)
+
+The wizard handles RCON, SFTP, file discovery, and channel assignment through an interactive Discord panel. You just need to give it enough to log in.
+
+**Step 1 — Generate the `.env` file:**
+
+```bash
+npm start
+```
+
+The bot creates `.env` from the template and exits immediately:
+
+```
+══════════════════════════════════════════════════════════
+  .env file created from template.
+  Open .env and set your Discord credentials...
+══════════════════════════════════════════════════════════
+```
+
+This is expected — it exits so you can edit the file.
+
+**Step 2 — Set your Discord credentials:**
+
+<details>
+<summary>Linux / macOS</summary>
+
+```bash
+nano .env
+```
+</details>
+
+<details>
+<summary>Windows</summary>
+
+```cmd
+notepad .env
+```
+</details>
+
+Set only these four values:
+
+```env
+DISCORD_TOKEN=your_bot_token
+DISCORD_CLIENT_ID=your_client_id
+DISCORD_GUILD_ID=your_guild_id
+PANEL_CHANNEL_ID=your_panel_channel_id
+```
+
+Save and close. Leave everything else as-is — the wizard will handle the rest.
+
+**Step 3 — Start the bot:**
+
+```bash
+npm start
+```
+
+The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** in your panel channel:
+
+1. **Hosting profile** — Choose "Remote / Bisect"
+2. **RCON** — Enter host, port, password. The bot tests the connection live.
+3. **SFTP** — Enter host, port, user, password. The bot connects and auto-discovers all 6 game files.
+4. **Channels** — Enter channel IDs for status, stats, activity, chat (all optional).
+5. **Apply** — The bot writes everything to `.env` and restarts with the full configuration.
+
+After the wizard completes, the bot restarts, imports server data, and starts posting to your channels.
+
+---
+
+### Option B: Manual Configuration
+
+If you prefer to set everything in `.env` yourself, run `npm start` once to generate the file (it exits after creating it), then fill in all values:
 
 <details>
 <summary>Linux / macOS</summary>
@@ -92,33 +187,21 @@ FTP_PASSWORD=your_sftp_password
 PANEL_CHANNEL_ID=your_panel_channel_id
 ```
 
-You do **not** need to set any `FTP_*_PATH` values. The bot auto-discovers file paths on first run.
+You do **not** need to set any `FTP_*_PATH` values. The bot auto-discovers file paths on first connection.
 
-## First Run
+Then start the bot:
 
 ```bash
 npm start
 ```
 
-### Option A: Setup Wizard (recommended)
+If all credentials are valid, the bot connects and starts immediately.
 
-If this is your first time, the bot starts in setup wizard mode. In your Discord panel channel, you'll see an interactive guide:
-
-1. **Hosting profile** — Choose "Remote / Bisect"
-2. **RCON** — Enter host, port, password. The bot tests the connection.
-3. **SFTP** — Enter host, port, user, password. The bot tests the connection and auto-discovers all 6 game files.
-4. **Channels** — Enter channel IDs for status, stats, activity, chat.
-5. **Apply** — The bot writes everything to `.env` and restarts.
-
-### Option B: Manual
-
-If you already configured `.env`, the bot connects directly. Run the setup utility to import existing data:
+Run the setup utility to import existing historical data:
 
 ```bash
 npm run setup
 ```
-
-This downloads logs via SFTP, discovers file paths, and populates the database.
 
 ## Performance Notes
 

@@ -4,14 +4,39 @@ Common issues and solutions.
 
 ## Bot Won't Start
 
+### ".env file created from template"
+The bot found no `.env` file and created one from `.env.example`. This is the expected first step — **the bot exits on purpose** so you can edit the file before it tries to connect. Open `.env`, set at minimum `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, and `PANEL_CHANNEL_ID`, then run `npm start` again. See [Setup Guide](Setup-Guide) for the full walkthrough.
+
+### Setup wizard doesn't appear
+The setup wizard only launches after the bot successfully logs into Discord. You need to complete these steps in order:
+
+1. `npm start` — creates `.env` from template, exits
+2. Edit `.env` — set your four Discord credentials (`DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `PANEL_CHANNEL_ID`)
+3. `npm start` again — bot logs into Discord, detects RCON is not configured, launches the wizard in your panel channel
+
+If you set RCON credentials in `.env` before starting, the bot skips the wizard and connects directly. The wizard only appears when RCON is missing or has placeholder values like `your_rcon_password`.
+
 ### "Missing or placeholder value for: discordToken"
 Your `.env` file has the default placeholder values. Replace `your_discord_bot_token_here` with your actual bot token.
 
 ### "PANEL_CHANNEL_ID is required"
 The bot requires a panel channel. Create a channel in Discord, copy its ID, and set `PANEL_CHANNEL_ID` in `.env`.
 
-### ".env file created from template"
-The bot found no `.env` file and created one from `.env.example`. Open `.env` and fill in your credentials. This message is informational — the bot exits after creating the file so you can configure it.
+### Node.js version too old
+The bot requires Node.js 18 or newer. Check with `node --version`. On Debian/Ubuntu, the system package (`apt install nodejs`) often installs an outdated version. Use the [NodeSource repository](https://deb.nodesource.com/) instead:
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+### Proxmox LXC container issues
+If running the bot inside a Proxmox LXC container:
+- Use a Debian 12 (Bookworm) or Ubuntu 22.04 template
+- Ensure the container has outbound internet access (DNS + HTTP/HTTPS)
+- Install Node.js via NodeSource, not the default Debian package
+- If `npm install` fails with permission errors, run as root or use `--unsafe-perm`
+- If `better-sqlite3` fails to compile, install build tools: `apt install build-essential python3`
 
 ### Module not starting
 Most modules have dependencies:

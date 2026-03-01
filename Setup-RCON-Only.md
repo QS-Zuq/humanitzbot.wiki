@@ -42,7 +42,15 @@ npm install
 
 ## Configure
 
-Open `.env` in a text editor:
+**Step 1 — Generate the `.env` file:**
+
+```bash
+npm start
+```
+
+The bot creates `.env` from the template and exits. This is expected.
+
+**Step 2 — Set your credentials:**
 
 <details>
 <summary>Linux / macOS</summary>
@@ -98,6 +106,8 @@ npm start
 ```
 
 The bot connects to RCON and starts the enabled modules. SFTP-dependent modules are skipped automatically.
+
+Alternatively, if you only set the four Discord credentials and leave RCON blank, the bot launches the **setup wizard** in your panel channel — choose "RCON Only" and enter your RCON details through the interactive prompts.
 
 ## Keeping the Bot Running
 

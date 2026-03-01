@@ -43,18 +43,11 @@ Common Bisect paths (for reference):
 
 ## Save Agent on Bisect
 
-The [Save Agent](Save-Agent) works on Bisect servers and is recommended for reducing SFTP bandwidth. Since the game server has Node.js available, the bot can deploy and execute the agent remotely.
-
-For Bisect's game panel hosting, the agent trigger works through the Pterodactyl panel API:
-
-```env
-AGENT_MODE=auto
-AGENT_TRIGGER=panel
-PANEL_SERVER_URL=https://games.bisecthosting.com/server/your-server-id
-PANEL_API_KEY=your_panel_api_key
-```
-
-Get your Panel API key from the Bisect Game Panel → Account → API Credentials.
+> **⚠️ Not yet available.** The Save Agent is not currently supported on Bisect game panel hosting. Bisect has not yet enabled the required server-side execution for custom agents. This page will be updated when support is available.
+>
+> In the meantime, the bot downloads the full save file over SFTP on each poll. The default 5-minute interval keeps bandwidth manageable.
+>
+> If you're running on a **Bisect VPS** (not game panel), the Save Agent works normally — see the [Save Agent](Save-Agent) page.
 
 ## Pterodactyl Panel API
 

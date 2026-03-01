@@ -55,7 +55,7 @@ Controls how the bot tells the game server to execute the agent:
 |---|---|---|
 | `auto` | Tries panel command first (if panel API is configured), then SSH exec, then checks for existing cache. | Default. Works in most setups. |
 | `ssh` | Bot uploads agent via SFTP, then executes it via SSH exec. | VPS or any server with SSH access. |
-| `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl (Bisect, etc.). |
+| `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl. **Note:** Bisect has not yet enabled agent support on their game panel hosting. |
 | `none` | Bot never triggers the agent. Assumes something else runs it (cron, systemd, host scheduler). | When the host manages agent execution externally. |
 
 ## Agent Script

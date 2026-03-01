@@ -53,4 +53,10 @@ For technical details, see [Architecture](Architecture).
 
 ## Support
 
-If this project is useful to you, consider [buying me a coffee](https://buymeacoffee.com/qszuq).
+<p align="center">
+  Want to support the project?
+  <br />
+  <a href="https://buymeacoffee.com/qszuq">
+    <img src="https://img.shields.io/badge/%E2%80%8B-Buy_Me_a_Coffee-FF6D00?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" />
+  </a>
+</p>

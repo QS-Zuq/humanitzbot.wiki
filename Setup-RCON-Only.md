@@ -79,18 +79,22 @@ code .env
 </details>
 
 ```env
-# Discord (required)
-DISCORD_TOKEN=your_bot_token
-DISCORD_CLIENT_ID=your_client_id
-DISCORD_GUILD_ID=your_guild_id
+# Bot token — Developer Portal → your app → Bot → Reset Token
+DISCORD_TOKEN=paste_your_bot_token_here
+
+# Application ID — Developer Portal → your app → General Information → Application ID
+DISCORD_CLIENT_ID=paste_your_application_id_here
+
+# Server ID — right-click your server name in Discord → Copy Server ID
+DISCORD_GUILD_ID=paste_your_server_id_here
 
 # RCON
 RCON_HOST=your.server.ip
 RCON_PORT=8888
 RCON_PASSWORD=your_rcon_password
 
-# Panel channel (required)
-PANEL_CHANNEL_ID=your_panel_channel_id
+# Panel channel ID — right-click the channel → Copy Channel ID
+PANEL_CHANNEL_ID=paste_your_channel_id_here
 
 # Optional channels
 SERVER_STATUS_CHANNEL_ID=your_status_channel_id

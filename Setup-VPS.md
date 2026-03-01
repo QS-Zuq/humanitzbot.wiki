@@ -76,13 +76,20 @@ Open `.env` in a text editor:
 nano .env
 ```
 
-Set only these four values:
+Set only these four values (see [Setup Guide — Create a Discord Bot](Setup-Guide#create-a-discord-bot) for where to find each one):
 
 ```env
-DISCORD_TOKEN=your_bot_token
-DISCORD_CLIENT_ID=your_client_id
-DISCORD_GUILD_ID=your_guild_id
-PANEL_CHANNEL_ID=your_panel_channel_id
+# Bot token — Developer Portal → your app → Bot → Reset Token
+DISCORD_TOKEN=paste_your_bot_token_here
+
+# Application ID — Developer Portal → your app → General Information → Application ID
+DISCORD_CLIENT_ID=paste_your_application_id_here
+
+# Server ID — right-click your server name in Discord → Copy Server ID
+DISCORD_GUILD_ID=paste_your_server_id_here
+
+# Panel channel ID — right-click the channel → Copy Channel ID
+PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
 Save and close. Leave everything else as-is — the wizard will handle RCON, SFTP, channels, and file paths.
@@ -114,10 +121,14 @@ nano .env
 ```
 
 ```env
-# Discord (required)
-DISCORD_TOKEN=your_bot_token
-DISCORD_CLIENT_ID=your_client_id
-DISCORD_GUILD_ID=your_guild_id
+# Bot token — Developer Portal → your app → Bot → Reset Token
+DISCORD_TOKEN=paste_your_bot_token_here
+
+# Application ID — Developer Portal → your app → General Information → Application ID
+DISCORD_CLIENT_ID=paste_your_application_id_here
+
+# Server ID — right-click your server name in Discord → Copy Server ID
+DISCORD_GUILD_ID=paste_your_server_id_here
 
 # RCON (localhost since same machine)
 RCON_HOST=127.0.0.1
@@ -130,8 +141,8 @@ FTP_PORT=22
 FTP_USER=your_linux_user
 FTP_PASSWORD=your_linux_password
 
-# Panel channel (required)
-PANEL_CHANNEL_ID=your_panel_channel_id
+# Panel channel ID — right-click the channel → Copy Channel ID
+PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
 For SSH key authentication instead of password:

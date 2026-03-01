@@ -63,23 +63,27 @@ All three setup paths need a Discord bot. If you don't have one yet:
    - Manage Channels (for voice channel status updates)
 9. Copy the generated URL and open it in your browser to invite the bot to your server
 
-You'll need three values from the Developer Portal:
-- **Bot Token** — from the Bot page
-- **Client ID** — from the General Information page (also called Application ID)
-- **Guild ID** — right-click your Discord server name → Copy Server ID (enable Developer Mode in Discord settings if you don't see this option)
+You'll need four values. Here's exactly where to find each one:
+
+| Value | `.env` key | Where to find it |
+|---|---|---|
+| **Bot Token** | `DISCORD_TOKEN` | [Developer Portal](https://discord.com/developers/applications) → your app → **Bot** → click **Reset Token** and copy it. You only see it once. |
+| **Application ID** | `DISCORD_CLIENT_ID` | [Developer Portal](https://discord.com/developers/applications) → your app → **General Information** → **Application ID** (top of the page). Copy the number. |
+| **Server ID** | `DISCORD_GUILD_ID` | In Discord: right-click your **server name** (top of the channel list) → **Copy Server ID**. If you don't see this option, enable Developer Mode first (see below). |
+| **Panel Channel ID** | `PANEL_CHANNEL_ID` | In Discord: right-click the **channel** you want the bot's admin panel in → **Copy Channel ID**. |
+
+> **Don't see "Copy ID" options?** Open Discord → Settings (⚙️) → **App Settings** → **Advanced** → enable **Developer Mode**. Now right-click menus will show ID options.
 
 ### Create Discord Channels
 
-Create these channels in your Discord server before setup. You'll enter their IDs during the setup wizard.
+Create at least one channel for the admin panel before setup. The rest are optional — the bot skips features for any channel you don't configure.
 
 | Channel | Purpose | Required? |
 |---|---|---|
-| **Panel** | Bot admin dashboard with controls and settings | Yes |
+| **Panel** | Bot admin dashboard with controls and settings | **Yes** |
 | **Server Status** | Auto-updating server info embed | Optional |
 | **Player Stats** | Player leaderboard and stat profiles | Optional |
 | **Activity / Log** | Activity feed (kills, deaths, building, etc.) | Optional |
 | **Chat Relay** | Bidirectional in-game ↔ Discord chat | Optional |
 
-To get a channel ID: right-click the channel → Copy Channel ID.
-
-The panel channel is the only required channel. Everything else is optional and the bot will skip those features if the channel isn't configured.
+To get a channel ID: right-click the channel → **Copy Channel ID**.

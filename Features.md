@@ -243,6 +243,26 @@ Manage multiple game servers from one bot instance. Each server gets its own:
 
 Configured via `data/servers.json`. Each server entry has its own credentials, channel IDs, and module toggles.
 
+## Stdin Console
+
+**Toggle:** `ENABLE_STDIN_CONSOLE`
+
+Interactive console for headless hosts (like Pterodactyl). Accepts typed commands through stdin:
+
+- RCON commands sent directly to the game server
+- Bot status and diagnostics
+- Player list and server info
+
+Useful when you don't have a persistent terminal. Set `STDIN_CONSOLE_WRITABLE=true` to allow write operations.
+
+## Web Panel
+
+**Toggle:** Set `WEB_MAP_PORT` to enable
+
+Browser-based admin dashboard with Discord OAuth authentication and four access tiers (public, survivor, mod, admin). See [Web Panel](Web-Panel) for full documentation.
+
+Tabs: Dashboard, Live Map, Timeline, Players, Clans, Activity, Chat, Items, Console, Settings, Controls, Database.
+
 ## Database
 
 All data is stored in a local SQLite database (`data/humanitzbot.db`). The database is the source of truth for all features. Schema includes:

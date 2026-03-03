@@ -9,9 +9,11 @@ Discord bot and web panel for HumanitZ dedicated servers. Tracks player stats, r
 - **Activity feed** with kills, deaths, PvP, building, looting, raids
 - **Player profiles** with kills, inventory, skills, vitals, recipes, challenges
 - **Live web map** with player positions, structures, vehicles, containers
-- **13-tab web panel** with Discord OAuth and role-based access
+- **12-tab web panel** with Discord OAuth and role-based access
 - **PvP scheduler** with per-day overrides and automatic server restarts
 - **Server scheduler** with timed restarts and difficulty profiles
+- **Milestone announcements** for kills, playtime, and survival streaks
+- **Daily/weekly recaps** with top performers and stat summaries
 - **Multi-server** support from a single bot instance
 - **718 items, 122 buildings, 154 recipes, 68 loot tables** all queryable from the database
 

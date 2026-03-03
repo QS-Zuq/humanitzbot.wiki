@@ -22,15 +22,16 @@ humanitzbot/
 │   │   └── threads.js            # /threads — rebuild activity threads
 │   ├── db/                       # Database layer
 │   │   ├── database.js           # HumanitZDB class — all CRUD operations
-│   │   ├── schema.js             # Table definitions, schema version
+│   │   ├── schema.js             # Table definitions, SCHEMA_VERSION
 │   │   ├── diff-engine.js        # Save state comparison → change events
 │   │   ├── item-fingerprint.js   # Item fingerprint hashing
 │   │   ├── item-tracker.js       # Item instance/group reconciliation
 │   │   └── build-template-db.js  # Pre-built template DB generator
 │   ├── modules/                  # Discord-facing modules
 │   │   ├── activity-log.js       # Save-diff activity feed
+│   │   ├── anticheat-integration.js # Optional anticheat engine shim
 │   │   ├── auto-messages.js      # Welcome + periodic broadcasts
-│   │   ├── auto-messages-content.js
+│   │   ├── auto-messages-content.js # Message templates
 │   │   ├── chat-relay.js         # Discord ↔ in-game chat bridge
 │   │   ├── chat-relay-parser.js  # Chat message parsing
 │   │   ├── discord-utils.js      # Shared Discord helpers
@@ -56,8 +57,8 @@ humanitzbot/
 │   │   └── status-channels.js    # Voice channel dashboard
 │   ├── parsers/                  # Data parsing
 │   │   ├── save-parser.js        # UE4 GVAS binary parser
-│   │   ├── gvas-reader.js        # Low-level binary reader
-│   │   ├── ue4-names.js          # UE4 blueprint name cleaning
+│   │   ├── gvas-reader.js        # Low-level GVAS binary reader
+│   │   ├── ue4-names.js          # UE4 blueprint/actor name cleaning
 │   │   ├── save-service.js       # SFTP download + parse + DB sync
 │   │   ├── game-data.js          # Game data re-exports + curated maps
 │   │   ├── game-data-extract.js  # Dynamic extraction from raw tables
@@ -65,12 +66,13 @@ humanitzbot/
 │   │   └── agent-builder.js      # Generates the save agent script
 │   ├── rcon/                     # RCON communication
 │   │   ├── rcon.js               # TCP connection, command queue, caching
-│   │   ├── rcon-colors.js        # Color code handling
+│   │   ├── panel-rcon.js         # WebSocket RCON via Pterodactyl panel
+│   │   ├── rcon-colors.js        # In-game color tag helpers
 │   │   └── server-info.js        # RCON response parsers
 │   ├── server/                   # Server management
 │   │   ├── multi-server.js       # Multi-server manager
 │   │   ├── panel-api.js          # Pterodactyl panel API client
-│   │   ├── server-display.js     # Server display helpers
+│   │   ├── server-display.js     # Server display formatting helpers
 │   │   └── server-resources.js   # CPU/RAM/disk monitoring
 │   ├── tracking/                 # Stat tracking
 │   │   ├── player-stats.js       # In-memory player stats (singleton)
@@ -80,14 +82,18 @@ humanitzbot/
 │   │   └── snapshot-service.js   # Periodic world state snapshots
 │   ├── web-map/                  # Web panel
 │   │   ├── server.js             # Express server, API endpoints
+│   │   ├── dev-server.js         # Development server
 │   │   ├── auth.js               # Discord OAuth, session, RBAC
 │   │   └── public/               # Frontend (HTML, CSS, JS, Leaflet)
+│   │       ├── app.js            # Landing page
+│   │       ├── panel.js          # Main panel app
+│   │       └── timeline.js       # Timeline playback engine
 │   └── game-server/
 │       └── humanitz-agent.js     # Save parser agent (deployed to game server)
 ├── data/                         # Runtime data (gitignored except reference data)
 ├── test/                         # Test suite (node:test)
 ├── setup.js                      # First-run import utility
-├── .env.example                  # Configuration template
+├── .env.example                  # Configuration template (160 lines)
 └── package.json
 ```
 
@@ -150,13 +156,13 @@ Importing these via `require()` always returns the same instance.
 
 ## Database Schema
 
-Current schema version: **13**. Auto-migration handles all upgrades transparently.
+Current schema version: **14**. Auto-migration handles all upgrades transparently.
 
 ### Core Tables
 
 | Table | Purpose |
 |---|---|
-| `activity_log` | All game events (10 types): connect, disconnect, death, PvP, build, loot, raid, damage, admin |
+| `activity_log` | All game events (11 types): connect, disconnect, death, PvP death, build, loot, raid, damage, building destroyed, admin, anticheat |
 | `chat_log` | All chat messages with direction, player info, timestamps |
 | `players` | Player registry with 133 columns of cumulative stats |
 | `player_snapshots` | Periodic stat snapshots |
@@ -186,6 +192,15 @@ Current schema version: **13**. Auto-migration handles all upgrades transparentl
 | `item_instances` | Unique items tracked by fingerprint |
 | `item_groups` | Fungible items (identical fingerprints) as counted groups |
 | `item_movements` | Provenance chain for item tracking |
+
+### Anticheat Tables
+
+| Table | Purpose |
+|---|---|
+| `anticheat_flags` | Anomaly detection flags (detector, severity, score, evidence, review status) |
+| `player_risk_scores` | Per-player rolling risk assessment |
+| `entity_fingerprints` | Universal entity provenance (type, fingerprint, creator, tamper score) |
+| `fingerprint_events` | Entity state change log with attribution and confidence |
 
 ### Timeline Tables (9)
 
@@ -254,27 +269,38 @@ No other runtime dependencies. The project intentionally keeps a minimal depende
 
 ## Testing
 
-Uses Node.js built-in test runner (`node:test`). 1,058 tests across 24 test files.
+Uses Node.js built-in test runner (`node:test`). 791 tests across 26 test files.
 
 ```bash
 npm test    # node --test test/*.test.js
 ```
 
-Tests cover:
-- Configuration parsing (envBool, envTime, timezone helpers)
-- Game data integrity (all reference maps and extractors)
-- RCON response parsing
-- Player stat tracking and serialization
-- Playtime session tracking
-- Save file binary parsing (UE4 GVAS)
-- Log line parsing and event batching
-- Kill delta tracking
-- PvP kill attribution
-- Player resolution and embed building
-- PvP scheduler (per-day hours, window detection)
-- Database schema, migrations, and game reference seeding
-- Timeline snapshots
-- Diff engine (save state comparison)
-- Web panel auth (tier resolution, session management)
+Test files:
+- `agent.test.js` — Agent builder and save agent generation
+- `anticheat.test.js` — Anticheat integration shim
+- `config.test.js` — Configuration parsing (envBool, envTime, timezone helpers)
+- `diff-engine.test.js` — Save state comparison and change detection
+- `game-data.test.js` — Game data integrity (all reference maps and extractors)
+- `howyagarn.test.js` — Howyagarn module integration
+- `interactions.test.js` — Discord interaction handling
+- `item-fingerprint.test.js` — Item fingerprint hashing
+- `item-tracker.test.js` — Item instance/group reconciliation
+- `kill-tracking.test.js` — Kill delta tracking and activity feed
+- `log-watcher.test.js` — Log line parsing, event batching, PvP kill attribution
+- `milestone-tracker.test.js` — Milestone detection and announcements
+- `new-parser.test.js` — DB schema, game-reference seeding, save-service, snapshot-service
+- `player-stats-channel.test.js` — Player resolution, snapshot merging, embed building
+- `player-stats.test.js` — Stat recording, ID resolution, serialization
+- `playtime-tracker.test.js` — Session tracking, peak stats, ghost cleanup
+- `pvp-scheduler.test.js` — Per-day PvP hours, window detection
+- `recap-service.test.js` — Daily/weekly recap generation
+- `save-parser.test.js` — UE4 GVAS binary parsing, property types, perk mapping
+- `schedule-utils.test.js` — Shared scheduling utilities
+- `server-info.test.js` — RCON response parsing
+- `stdin-console.test.js` — Interactive console commands
+- `threads.test.js` — Thread rebuild from log history
+- `timeline.test.js` — Timeline snapshot recording and queries
+- `ue4-names.test.js` — Blueprint/actor name cleaning
+- `web-map-auth.test.js` — Web panel auth tier resolution and sessions
 
 All tests use mocked I/O — no real RCON, SFTP, Discord, or database connections.

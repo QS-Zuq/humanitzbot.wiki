@@ -52,7 +52,13 @@ RESTART_PROFILES=easy,normal,hard
 RESTART_ROTATE_DAILY=true
 ```
 
-Define each profile in `.env` or the panel settings editor as a JSON map of INI keys:
+Define each profile in `.env` using the pattern `RESTART_PROFILE_<NAME>` as a JSON map of INI keys:
+
+```env
+RESTART_PROFILE_EASY={"ZombieDiffHealth":"1","ZombieDiffDamage":"1","ZombieAmountMulti":"0.5"}
+RESTART_PROFILE_NORMAL={"ZombieDiffHealth":"2","ZombieDiffDamage":"2","ZombieAmountMulti":"1"}
+RESTART_PROFILE_HARD={"ZombieDiffHealth":"3","ZombieDiffDamage":"3","ZombieAmountMulti":"1.5"}
+```
 
 The profile names in `RESTART_PROFILES` are cycled in order. With `RESTART_ROTATE_DAILY=true`, the starting profile shifts by one each day, so the same time slot doesn't always get the same profile.
 
@@ -124,6 +130,8 @@ If a PvP transition coincides with a scheduled restart, the PvP scheduler's sett
 | `RESTART_PROFILES` | — | Comma-separated profile names to cycle |
 | `RESTART_ROTATE_DAILY` | `true` | Shift profile rotation each day |
 | `DOCKER_CONTAINER` | — | Docker container name for restart commands |
+| `PANEL_SERVER_URL` | — | Pterodactyl panel URL for restart commands |
+| `PANEL_API_KEY` | — | Pterodactyl panel API key |
 
 ## Troubleshooting
 

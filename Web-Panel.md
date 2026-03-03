@@ -428,26 +428,26 @@ All endpoints are prefixed with `/api`. Rate limits are per-IP.
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/servers` | List configured servers |
-| `GET` | `/api/panel/players` | All player data (positions, stats, inventory) |
-| `GET` | `/api/panel/players/:steamId` | Single player detail |
-| `GET` | `/api/panel/rcon-players` | Online player list from RCON |
+| `GET` | `/api/players` | All player data (positions, stats, inventory) |
+| `GET` | `/api/players/:steamId` | Single player detail |
+| `GET` | `/api/online` | Online player list from RCON |
 | `GET` | `/api/panel/status` | Server status (RCON + resources) |
-| `GET` | `/api/panel/quick-stats` | Summary stats (players, events, chats today) |
+| `GET` | `/api/panel/stats` | Summary stats (players, events, chats today) |
 | `GET` | `/api/panel/activity` | Activity feed (filterable, paginated) |
-| `GET` | `/api/panel/activity/trends` | Activity trends (by type, hourly, daily, top actors) |
+| `GET` | `/api/panel/activity-stats` | Activity trends (by type, hourly, daily, top actors) |
 | `GET` | `/api/panel/clans` | All clans |
 | `GET` | `/api/panel/mapdata` | World entities with map coordinates |
 | `GET` | `/api/panel/items/lookup` | Item instance/group lookup |
-| `GET` | `/api/panel/reference/:type` | Game reference data lookup |
+| `GET` | `/api/panel/lookup/:type/:name` | Game reference data lookup |
 | `GET` | `/api/panel/chat` | Chat log (searchable) |
-| `GET` | `/api/panel/schedule` | Scheduler status |
-| `GET` | `/api/timeline/range` | Timeline snapshot time range |
+| `GET` | `/api/panel/scheduler` | Scheduler status |
+| `GET` | `/api/timeline/bounds` | Timeline snapshot time range |
 | `GET` | `/api/timeline/snapshots` | Snapshot list |
 | `GET` | `/api/timeline/snapshot/:id` | Full snapshot data |
-| `GET` | `/api/timeline/player-trail` | Player position history |
+| `GET` | `/api/timeline/player/:steamId/trail` | Player position history |
 | `GET` | `/api/timeline/ai/population` | AI population over time |
-| `GET` | `/api/timeline/deaths/recent` | Recent deaths with coordinates |
-| `GET` | `/api/timeline/deaths/breakdown` | Death cause statistics |
+| `GET` | `/api/timeline/deaths` | Recent deaths with coordinates |
+| `GET` | `/api/timeline/deaths/stats` | Death cause statistics |
 
 ### Mod (Tier 2)
 
@@ -461,21 +461,21 @@ All endpoints are prefixed with `/api`. Rate limits are per-IP.
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/api/panel/all-entity-positions` | Raw entity positions for calibration |
+| `GET` | `/api/calibration-data` | Raw entity positions for calibration |
 | `GET/POST` | `/api/calibration` | Get/set map calibration |
-| `POST` | `/api/calibration/from-points` | Calibrate from reference points |
+| `POST` | `/api/calibrate-from-points` | Calibrate from reference points |
 | `POST` | `/api/admin/ban` | Ban player by SteamID |
 | `GET` | `/api/panel/db/tables` | Database table list with schema |
 | `POST` | `/api/panel/db/query` | Execute SQL query (SELECT only) |
-| `GET` | `/api/panel/db/browse/:table` | Browse database table |
+| `GET` | `/api/panel/db/:table` | Browse database table |
 | `GET` | `/api/panel/items` | All item instances/groups |
 | `GET` | `/api/panel/items/:id/movements` | Item movement history |
-| `GET` | `/api/panel/items/groups/:id` | Item group detail |
-| `GET` | `/api/panel/items/movements/recent` | Recent item movements |
+| `GET` | `/api/panel/groups/:id` | Item group detail |
+| `GET` | `/api/panel/movements` | Recent item movements |
 | `POST` | `/api/panel/rcon` | Execute RCON command |
 | `POST` | `/api/panel/power` | Server power control |
 | `GET` | `/api/panel/backups` | List backups |
 | `GET` | `/api/panel/settings` | Read game server settings |
 | `POST` | `/api/panel/settings` | Write game server settings |
-| `GET` | `/api/panel/env` | Read .env configuration |
-| `POST` | `/api/panel/env` | Write .env keys |
+| `GET` | `/api/panel/bot-config` | Read .env configuration |
+| `POST` | `/api/panel/bot-config` | Write .env keys |

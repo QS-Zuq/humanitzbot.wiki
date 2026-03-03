@@ -2,7 +2,7 @@
 
 Your game server and bot run on the same machine. This is the recommended setup.
 
-> **Recommended VPS specs:** 6 vCores (3.8GHz+), 16GB RAM, 160GB NVMe, 16TB bandwidth. [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting) offers this tier.
+> **Recommended VPS specs:** 6 vCores (3.8GHz+), 16GB RAM, 160GB NVMe, 16TB bandwidth. [Bisect Hosting VPS](https://www.bisecthosting.com/clients/cart.php?a=add&pid=584&billingcycle=monthly&currency=1&language=english) offers this tier.
 
 ## Prerequisites
 
@@ -102,9 +102,9 @@ npm start
 
 The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** as an interactive embed in your panel channel:
 
-1. **Hosting profile** — Choose "VPS / Self-hosted"
-2. **RCON** — Enter host (`127.0.0.1`), port (`8888`), password. The bot tests the connection live.
-3. **SFTP** — Enter host (`127.0.0.1`), port (`22`), username, password. The bot connects, searches for game files, and auto-discovers all paths.
+1. **Hosting profile** — Choose "VPS / Self-hosted". The wizard pre-fills RCON and SFTP with localhost defaults.
+2. **RCON** — Pre-filled as `127.0.0.1:8888`. Enter your RCON password. The bot tests the connection live.
+3. **SFTP** — Pre-filled as `127.0.0.1:22`. Enter your username and password. The bot connects, searches for game files, and auto-discovers all paths.
 4. **Channels** — Enter channel IDs for server status, player stats, activity log, and chat relay (all optional).
 5. **Apply** — The bot writes all settings to `.env` and restarts with the full configuration.
 

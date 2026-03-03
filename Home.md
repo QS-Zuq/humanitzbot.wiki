@@ -37,7 +37,7 @@ Pick your setup type and follow the guide:
 | A game server hosted elsewhere (Bisect, Nitrado, etc.) and the bot runs separately | **[Remote / Bisect](Setup-Remote)** |
 | Only RCON access, no file access to the server | **[RCON Only](Setup-RCON-Only)** |
 
-> **Recommended setup:** Run the game server, bot, and web panel all on one VPS. This gives you the lowest latency, simplest networking, and access to every feature. For VPS hosting, we recommend [Bisect Hosting VPS](https://www.bisecthosting.com/vps-server-hosting) — their **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** plan is what we run and recommend.
+> **Recommended setup:** Run the game server, bot, and web panel all on one VPS. This gives you the lowest latency, simplest networking, and access to every feature. For VPS hosting, we recommend [Bisect Hosting VPS](https://www.bisecthosting.com/clients/cart.php?a=add&pid=584&billingcycle=monthly&currency=1&language=english) — their **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** plan is what we run and recommend.
 
 If you're already running on Bisect Hosting, see the **[Bisect Hosting](Bisect-Hosting)** page for platform-specific setup.
 

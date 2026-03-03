@@ -37,6 +37,10 @@ AGENT_REMOTE_DIR=              # Where to upload agent (default: same dir as sav
 AGENT_CACHE_PATH=              # Explicit path to humanitz-cache.json
 AGENT_TIMEOUT=120000           # Max wait for agent execution (ms)
 AGENT_POLL_INTERVAL=90000      # Poll interval when agent is active (ms)
+
+# Panel trigger (only used with AGENT_TRIGGER=panel)
+AGENT_PANEL_COMMAND=parse-save # Console command the host wrapper listens for
+AGENT_PANEL_DELAY=5000         # Milliseconds to wait after sending command before checking for cache
 ```
 
 ### Agent Mode
@@ -55,8 +59,12 @@ Controls how the bot tells the game server to execute the agent:
 |---|---|---|
 | `auto` | Tries panel command first (if panel API is configured), then SSH exec, then checks for existing cache. | Default. Works in most setups. |
 | `ssh` | Bot uploads agent via SFTP, then executes it via SSH exec. | VPS or any server with SSH access. |
-| `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl. **Note:** Bisect has not yet enabled agent support on their game panel hosting. |
+| `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl **and** have set up an agent wrapper. See note below. |
 | `none` | Bot never triggers the agent. Assumes something else runs it (cron, systemd, host scheduler). | When the host manages agent execution externally. |
+
+> **Bisect game panel hosting:** The Save Agent is **not supported** on Bisect's game panel. The panel console forwards input to the game process (RCON), not to a system shell — so there's no way to execute Node.js or run scripts on the game server. The bot automatically falls back to downloading the full save file via SFTP or the Panel API's signed download URLs. This works reliably; the only trade-off is larger transfer size (~60MB vs ~200–500KB).
+>
+> On a **Bisect VPS**, the agent works normally since you have full shell and SSH access.
 
 ## Agent Script
 

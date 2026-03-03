@@ -68,8 +68,8 @@ Requires the Pterodactyl Panel API to be configured (`PANEL_SERVER_URL` + `PANEL
 | `/qspanel kill` | Force-kill the game server process (emergency only) |
 | `/qspanel console <command>` | Send a console command via the hosting panel |
 | `/qspanel backups` | List server backups |
-| `/qspanel backup [name]` | Create a new server backup with optional name |
-| `/qspanel delete <uuid>` | Delete a server backup by its UUID |
+| `/qspanel backup-create [name]` | Create a new server backup with optional name |
+| `/qspanel backup-delete <uuid>` | Delete a server backup by its UUID |
 | `/qspanel schedules` | List panel schedules (auto-restart, etc.) |
 
 **Permissions:** Administrator

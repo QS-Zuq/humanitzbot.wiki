@@ -29,7 +29,6 @@ humanitzbot/
 │   │   └── build-template-db.js  # Pre-built template DB generator
 │   ├── modules/                  # Discord-facing modules
 │   │   ├── activity-log.js       # Save-diff activity feed
-│   │   ├── anticheat-integration.js # Optional anticheat engine shim
 │   │   ├── auto-messages.js      # Welcome + periodic broadcasts
 │   │   ├── auto-messages-content.js # Message templates
 │   │   ├── chat-relay.js         # Discord ↔ in-game chat bridge
@@ -54,7 +53,9 @@ humanitzbot/
 │   │   ├── server-scheduler.js   # Timed restarts + difficulty profiles
 │   │   ├── server-status.js      # Server status embed
 │   │   ├── server-status-embeds.js # Status embed templates
-│   │   └── status-channels.js    # Voice channel dashboard
+│   │   ├── status-channels.js    # Voice channel dashboard
+│   │   └── howyagarn/
+│   │       └── ipc-client.js     # Game server plugin IPC client
 │   ├── parsers/                  # Data parsing
 │   │   ├── save-parser.js        # UE4 GVAS binary parser
 │   │   ├── gvas-reader.js        # Low-level GVAS binary reader
@@ -93,7 +94,7 @@ humanitzbot/
 ├── data/                         # Runtime data (gitignored except reference data)
 ├── test/                         # Test suite (node:test)
 ├── setup.js                      # First-run import utility
-├── .env.example                  # Configuration template (160 lines)
+├── .env.example                  # Configuration template (158 lines)
 └── package.json
 ```
 
@@ -193,15 +194,6 @@ Current schema version: **14**. Auto-migration handles all upgrades transparentl
 | `item_groups` | Fungible items (identical fingerprints) as counted groups |
 | `item_movements` | Provenance chain for item tracking |
 
-### Anticheat Tables
-
-| Table | Purpose |
-|---|---|
-| `anticheat_flags` | Anomaly detection flags (detector, severity, score, evidence, review status) |
-| `player_risk_scores` | Per-player rolling risk assessment |
-| `entity_fingerprints` | Universal entity provenance (type, fingerprint, creator, tamper score) |
-| `fingerprint_events` | Entity state change log with attribution and confidence |
-
 ### Timeline Tables (9)
 
 `timeline_snapshots`, `timeline_players`, `timeline_ai`, `timeline_structures`, `timeline_vehicles`, `timeline_horses`, `timeline_containers`, `timeline_loot_actors`, `death_causes`
@@ -263,13 +255,14 @@ Exports:
 | `express` | ^5.2.1 | Web panel HTTP server |
 | `ssh2-sftp-client` | ^11.0.0 | SFTP file access |
 | `dotenv` | ^16.3.1 | Environment configuration |
-| `tailwindcss` | ^3.4.19 | CSS framework (dev only) |
+| `ws` | ^8.19.0 | WebSocket client (Pterodactyl panel RCON) |
+| `tailwindcss` | ^3.4.19 | CSS framework (dev dependency) |
 
 No other runtime dependencies. The project intentionally keeps a minimal dependency tree.
 
 ## Testing
 
-Uses Node.js built-in test runner (`node:test`). 791 tests across 26 test files.
+Uses Node.js built-in test runner (`node:test`). 767 tests across 24 test files.
 
 ```bash
 npm test    # node --test test/*.test.js
@@ -277,11 +270,9 @@ npm test    # node --test test/*.test.js
 
 Test files:
 - `agent.test.js` — Agent builder and save agent generation
-- `anticheat.test.js` — Anticheat integration shim
 - `config.test.js` — Configuration parsing (envBool, envTime, timezone helpers)
 - `diff-engine.test.js` — Save state comparison and change detection
 - `game-data.test.js` — Game data integrity (all reference maps and extractors)
-- `howyagarn.test.js` — Howyagarn module integration
 - `interactions.test.js` — Discord interaction handling
 - `item-fingerprint.test.js` — Item fingerprint hashing
 - `item-tracker.test.js` — Item instance/group reconciliation

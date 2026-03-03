@@ -133,9 +133,9 @@ npm start
 
 The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** in your panel channel:
 
-1. **Hosting profile** — Choose "Remote / Bisect"
-2. **RCON** — Enter host, port, password. The bot tests the connection live.
-3. **SFTP** — Enter host, port, user, password. The bot connects and auto-discovers all 6 game files.
+1. **Hosting profile** — Choose "Bisect / Remote". The wizard pre-fills common remote defaults (RCON port 27015, SFTP port 8821).
+2. **RCON** — Enter your RCON host, port, and password. The bot tests the connection live.
+3. **SFTP** — Enter your SFTP host, port, username, and password. The bot connects and auto-discovers all game file paths.
 4. **Channels** — Enter channel IDs for status, stats, activity, chat (all optional).
 5. **Apply** — The bot writes everything to `.env` and restarts with the full configuration.
 

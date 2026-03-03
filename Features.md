@@ -219,13 +219,19 @@ All panel interactions require Discord Administrator permission.
 
 ## Setup Wizard
 
-When RCON isn't configured, the panel channel shows an interactive setup wizard:
+When RCON isn't configured, the panel channel shows an interactive setup wizard with three hosting profiles:
 
-1. **Hosting profile** — VPS, Remote/Bisect, or RCON Only
-2. **RCON connection** — Enter credentials, bot tests the connection
-3. **SFTP connection** — Enter credentials, bot tests and auto-discovers game files
-4. **Channel assignment** — Set channel IDs for each feature
-5. **Apply** — Writes to `.env` and restarts
+**🖥️ VPS / Self-hosted** — Bot and game server on the same machine. Pre-fills RCON as `127.0.0.1:8888` and SFTP as `127.0.0.1:22`.
+
+**🌐 Bisect / Remote host** — Game server on a remote host. Pre-fills common Bisect defaults (RCON port 27015, SFTP port 8821).
+
+**📡 RCON Only** — Minimal setup with just RCON credentials for basic features (server status, chat relay, commands).
+
+The wizard walks through:
+1. **RCON connection** — Enter credentials (pre-filled from profile), bot tests the connection live
+2. **SFTP connection** — Enter credentials, bot tests and auto-discovers all game file paths
+3. **Channel assignment** — Set channel IDs for each feature
+4. **Apply** — Writes to `.env` and restarts
 
 No manual file editing required for initial setup.
 

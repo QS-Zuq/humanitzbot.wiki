@@ -63,15 +63,15 @@ This enables:
 - The Controls tab in the web panel
 - Resource monitoring (CPU, RAM, disk) in the server status embed
 - **WebSocket RCON** — an alternative to TCP RCON that routes through the Pterodactyl console. Used automatically as a fallback when direct TCP RCON isn't reachable.
-- **Panel API file access** — The bot can download save files and read game files directly through the Panel API without SFTP. This is used as a fallback if SFTP isn't configured, and includes mtime checking to avoid re-downloading unchanged files.
+- **Save file parsing** — The bot downloads and parses save files directly through the Panel API. **No SFTP required.** This gives you full player stats, world data, inventory tracking, timeline snapshots, and the activity log — all from the Panel API alone.
 
 ## Save File Polling
 
-With the Panel API configured, the bot downloads the save file (~60MB) via Pterodactyl's signed download URLs. It checks the file's modification time before each download and skips unchanged files, so most polls are near-instant with only actual changes triggering a full download.
+With the Panel API configured, the bot's **Save Service** starts automatically — even without SFTP credentials. It downloads the save file (~60MB) via Pterodactyl's signed download URLs, checks the file's modification time before each download, and skips unchanged files. Most polls are a single lightweight API call; only actual changes trigger a full download.
 
-If you also have SFTP configured, SFTP is used by default for save file downloads. The Panel API serves as a fallback.
+If you also have SFTP configured, SFTP is preferred for save file downloads. The Panel API is the fallback.
 
-The **Save Agent** can reduce transfer size further (~200–500KB per poll), but it requires Node.js execution on the game server. **On Bisect game panel hosting, the Save Agent is not supported** — the panel console sends input to the game process, not to a shell, so there's no way to run Node.js. The bot automatically falls back to downloading the full save file via SFTP or the Panel API.
+The **Save Agent** can reduce transfer size further (~200–500KB per poll), but it requires Node.js on the game server. On Bisect game panel hosting, the agent is not supported (the console sends input to the game process, not a shell). This doesn't matter — Panel API direct download is the recommended approach for Bisect and works out of the box.
 
 On a **Bisect VPS**, the agent works normally since you have full shell access.
 

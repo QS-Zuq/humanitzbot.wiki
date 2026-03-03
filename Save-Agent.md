@@ -62,9 +62,19 @@ Controls how the bot tells the game server to execute the agent:
 | `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl **and** have set up an agent wrapper. See note below. |
 | `none` | Bot never triggers the agent. Assumes something else runs it (cron, systemd, host scheduler). | When the host manages agent execution externally. |
 
-> **Bisect game panel hosting:** The Save Agent is **not supported** on Bisect's game panel. The panel console forwards input to the game process (RCON), not to a system shell — so there's no way to execute Node.js or run scripts on the game server. The bot automatically falls back to downloading the full save file via SFTP or the Panel API's signed download URLs. This works reliably; the only trade-off is larger transfer size (~60MB vs ~200–500KB).
+> **Bisect game panel hosting:** The Save Agent is not supported on Bisect's game panel (the console forwards input to the game process, not a shell). **You don't need it.** Configure the Panel API (`PANEL_SERVER_URL` + `PANEL_API_KEY`) and the bot downloads save files directly via Pterodactyl's signed URLs — no SFTP or agent required. See [Bisect Hosting](Bisect-Hosting) for setup details.
 >
 > On a **Bisect VPS**, the agent works normally since you have full shell and SSH access.
+
+### Panel API Direct Mode (No Agent Needed)
+
+If the **Pterodactyl Panel API** is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`), the bot can download and parse save files without SFTP or an agent:
+
+1. Bot checks the save file's modification time via the Panel API (lightweight file-list call)
+2. If the file has changed, bot downloads it via a signed URL (CDN-backed, typically fast)
+3. Bot parses the save locally and syncs to the database
+
+This is the recommended approach for any Pterodactyl-based host where you don't have SSH access. Set `AGENT_MODE=direct` (or leave it as `auto` — it falls back to direct automatically).
 
 ## Agent Script
 

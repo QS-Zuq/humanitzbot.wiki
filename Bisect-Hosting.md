@@ -67,13 +67,26 @@ This enables:
 
 ## Save File Polling
 
-With the Panel API configured, the bot's **Save Service** starts automatically — even without SFTP credentials. It downloads the save file (~60MB) via Pterodactyl's signed download URLs, checks the file's modification time before each download, and skips unchanged files. Most polls are a single lightweight API call; only actual changes trigger a full download.
+With RCON and the Panel API configured, the bot's **Save Service** uses the fastest available method automatically:
+
+### Native Cache Mode (recommended)
+
+Bisect's game panel supports the `createHZSocket` command. When sent via the Pterodactyl console, Bisect's wrapper tells the game server to write a pre-parsed `humanitz-cache.json` file (~4MB) directly. The bot:
+
+1. Sends `createHZSocket` via RCON
+2. Waits briefly for the server to write the cache (default 3 seconds)
+3. Downloads `humanitz-cache.json` via the Panel API (~4MB, typically under 1 second)
+4. Syncs the pre-parsed data into the database
+
+This is **near-realtime** — the entire poll cycle completes in a few seconds. No SFTP, no SSH, no extra scripts. The default settings (`AGENT_MODE=auto`, `AGENT_TRIGGER=auto`) detect RCON and use this path automatically.
+
+### Direct Mode (fallback)
+
+If RCON isn't available, the bot falls back to downloading the full save file (~60MB) via the Panel API. It checks the file's modification time before each download and skips unchanged files. Most polls are a single lightweight API call; only actual changes trigger a full download.
 
 If you also have SFTP configured, SFTP is preferred for save file downloads. The Panel API is the fallback.
 
-The **Save Agent** can reduce transfer size further (~200–500KB per poll), but it requires Node.js on the game server. On Bisect game panel hosting, the agent is not supported (the console sends input to the game process, not a shell). This doesn't matter — Panel API direct download is the recommended approach for Bisect and works out of the box.
-
-On a **Bisect VPS**, the agent works normally since you have full shell access.
+See [Save Agent](Save-Agent) for full details on all polling modes.
 
 ## Interactive Console
 

@@ -1,80 +1,90 @@
 # Save Agent
 
-The Save Agent is a lightweight Node.js script that parses the HumanitZ save file directly on the game server. Instead of downloading the full ~60MB save file over SFTP every poll cycle, the bot downloads a compact ~200–500KB JSON cache produced by the agent.
+The Save Agent reduces bandwidth by having the game server produce a compact JSON cache (~200–500KB) instead of the bot downloading the full ~60MB save file on every poll. The cache contains all parsed player, world, and entity data — identical to what the bot's local parser produces.
 
-This page is also intended as a reference for hosting providers who want to integrate the agent into their platform.
+**Bisect Hosting** supports this out of the box via the `createHZSocket` console command, which tells the game server to write `humanitz-cache.json`. No extra scripts, no Node.js on the game server, no SFTP — just RCON + the Panel API to download the small cache file.
+
+For other hosts, the bot can deploy and run a standalone parser script on the game server via SSH.
 
 ## Why
 
 | Approach | Per-Poll Transfer | Parse Time |
 |---|---|---|
 | **Direct (no agent)** | ~60MB (full .sav) | Seconds on bot machine |
-| **Agent** | ~200–500KB (JSON cache) | Milliseconds on game server, near-instant download |
-
-For remote setups where the bot and game server are on different machines, the agent dramatically reduces SFTP bandwidth and enables faster polling (90s default vs 5min for direct).
+| **Agent (createHZSocket)** | ~200–500KB (JSON cache) | Written by game server, near-instant download |
+| **Agent (SSH script)** | ~200–500KB (JSON cache) | Milliseconds on game server |
 
 ## How It Works
 
-1. The bot generates `humanitz-agent.js` — a self-contained script with no npm dependencies
-2. The agent is uploaded to the game server via SFTP
-3. On each poll cycle, the bot triggers the agent to run
-4. The agent reads `Save_DedicatedSaveMP.sav`, parses the UE4 GVAS binary format, and writes `humanitz-cache.json`
-5. The bot downloads the small cache file via SFTP
-6. The bot syncs the cache data into its SQLite database
+### Bisect Cache (recommended for Bisect Hosting)
 
-The agent bundles the full GVAS binary parser so it requires only Node.js 16+ on the game server. No package installation needed.
+1. Bot sends `createHZSocket` via the Pterodactyl console
+2. Bisect's wrapper tells the game server to write `humanitz-cache.json`
+3. Bot downloads the small cache file via Panel API
+4. Bot syncs the cache data into its SQLite database
+
+This is the fastest path for Bisect users — no extra scripts, no Node.js on the server, no SSH.
+
+### SSH Agent (fallback)
+
+1. Bot generates `humanitz-agent.js` — a self-contained script with no npm dependencies
+2. The agent is uploaded to the game server via SFTP
+3. On each poll cycle, the bot triggers the agent to run via SSH
+4. The agent reads `Save_DedicatedSaveMP.sav`, parses the UE4 GVAS binary format, and writes `humanitz-cache.json`
+5. Bot downloads the small cache file via SFTP
+6. Bot syncs the cache data into its SQLite database
 
 ## Configuration
 
 ```env
 # Agent mode
-AGENT_MODE=auto         # auto | agent | direct
-AGENT_TRIGGER=auto      # auto | ssh | panel | none
+AGENT_MODE=auto              # auto | agent | direct
+AGENT_TRIGGER=auto           # auto | rcon | panel | ssh | none
 
-# Optional
+# Trigger command and delay
+AGENT_PANEL_COMMAND=createHZSocket   # RCON/console command to trigger cache generation
+AGENT_PANEL_DELAY=3000               # ms to wait after trigger before downloading cache
+
+# Optional (SSH agent only)
 AGENT_NODE_PATH=node           # Path to Node.js on game server
 AGENT_REMOTE_DIR=              # Where to upload agent (default: same dir as save)
 AGENT_CACHE_PATH=              # Explicit path to humanitz-cache.json
 AGENT_TIMEOUT=120000           # Max wait for agent execution (ms)
 AGENT_POLL_INTERVAL=90000      # Poll interval when agent is active (ms)
-
-# Panel trigger (only used with AGENT_TRIGGER=panel)
-AGENT_PANEL_COMMAND=parse-save # Console command the host wrapper listens for
-AGENT_PANEL_DELAY=5000         # Milliseconds to wait after sending command before checking for cache
 ```
 
 ### Agent Mode
 
 | Mode | Behavior |
 |---|---|
-| `auto` | Try agent first. If the game server doesn't have Node.js or SSH exec, fall back to downloading the full save file. |
-| `agent` | Agent only. Fails if the agent can't run. |
+| `auto` | Try agent first. If the trigger fails or no cache exists, fall back to downloading the full save file. |
+| `agent` | Agent only. Fails if the cache can't be generated. |
 | `direct` | Always download the full save file. Agent is never used. |
 
 ### Agent Trigger
 
-Controls how the bot tells the game server to execute the agent:
+Controls how the bot tells the game server to generate `humanitz-cache.json`:
 
 | Trigger | How | When to Use |
 |---|---|---|
-| `auto` | Tries panel command first (if panel API is configured), then SSH exec, then checks for existing cache. | Default. Works in most setups. |
+| `auto` | Tries RCON (if connected), then SSH exec, then checks for existing cache. | **Default.** Works in most setups. On Bisect, automatically uses `createHZSocket`. |
+| `rcon` | Sends the configured command via RCON/console (default: `createHZSocket`). The host writes the cache file. | **Bisect Hosting** — fastest path, no SFTP or SSH needed. |
+| `panel` | Sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl and have set up an agent wrapper. |
 | `ssh` | Bot uploads agent via SFTP, then executes it via SSH exec. | VPS or any server with SSH access. |
-| `panel` | Bot sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl **and** have set up an agent wrapper. See note below. |
-| `none` | Bot never triggers the agent. Assumes something else runs it (cron, systemd, host scheduler). | When the host manages agent execution externally. |
+| `none` | Bot never triggers anything. Assumes something else writes the cache (cron, systemd, host scheduler). | When the host manages cache generation externally. |
 
-> **Bisect game panel hosting:** The Save Agent is not supported on Bisect's game panel (the console forwards input to the game process, not a shell). **You don't need it.** Configure the Panel API (`PANEL_SERVER_URL` + `PANEL_API_KEY`) and the bot downloads save files directly via Pterodactyl's signed URLs — no SFTP or agent required. See [Bisect Hosting](Bisect-Hosting) for setup details.
+> **Bisect game panel hosting:** With the Panel API configured, `AGENT_TRIGGER=auto` (the default) automatically detects RCON and sends `createHZSocket` to generate the cache. The bot then downloads the small cache file via the Panel API. **This is near-realtime** — ~4MB JSON download in under a second vs ~60MB binary save. No SFTP, no SSH, no extra scripts.
 >
-> On a **Bisect VPS**, the agent works normally since you have full shell and SSH access.
 
 ### Panel API Direct Mode (No Agent Needed)
 
-If the **Pterodactyl Panel API** is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`), the bot can download and parse save files without SFTP or an agent:
+If the **Pterodactyl Panel API** is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`) but no trigger is available, the bot can download and parse save files directly:
 
 1. Bot checks the save file's modification time via the Panel API (lightweight file-list call)
 2. If the file has changed, bot downloads it via a signed URL (CDN-backed, typically fast)
 3. Bot parses the save locally and syncs to the database
 
-This is the recommended approach for any Pterodactyl-based host where you don't have SSH access. Set `AGENT_MODE=direct` (or leave it as `auto` — it falls back to direct automatically).
+This is the fallback for `AGENT_MODE=auto` when neither RCON nor SSH is available. Set `AGENT_MODE=direct` to always use this approach.
 
 ## Agent Script
 
@@ -118,7 +128,18 @@ No npm packages needed. The script is fully self-contained.
 
 For hosting providers who want to offer agent support to their customers:
 
-### Option 1: Pre-installed Agent
+### Option 1: Bisect Hosting (createHZSocket)
+
+Bisect's game panel supports the `createHZSocket` command. When sent via the Pterodactyl console, Bisect's wrapper tells the game server to write `humanitz-cache.json` directly — no extra scripts or Node.js required.
+
+1. Ensure the Panel API is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`)
+2. The bot sends `createHZSocket` via RCON/console on each poll cycle
+3. The game server writes `humanitz-cache.json` in the save directory
+4. The bot downloads the cache via the Panel File API
+
+Customers leave all defaults — `AGENT_MODE=auto` and `AGENT_TRIGGER=auto` detects RCON and uses this path automatically.
+
+### Option 2: Pre-installed Agent Script
 
 1. Deploy `humanitz-agent.js` to the game server alongside the save file
 2. Set up a cron job or systemd timer to run the agent periodically:
@@ -128,7 +149,7 @@ For hosting providers who want to offer agent support to their customers:
    ```
 3. Customers set `AGENT_TRIGGER=none` and `AGENT_CACHE_PATH=/path/to/humanitz-cache.json`
 
-### Option 2: Panel Console Trigger
+### Option 3: Panel Console Trigger
 
 If you use Pterodactyl:
 
@@ -138,7 +159,7 @@ If you use Pterodactyl:
 
 The bot sends the command string configured in `AGENT_PANEL_COMMAND` (default: `parse-save`) to the Pterodactyl console endpoint, then waits `AGENT_PANEL_DELAY` milliseconds before checking for the cache file.
 
-### Option 3: SSH Exec
+### Option 4: SSH Exec
 
 The bot handles everything:
 
@@ -148,7 +169,7 @@ The bot handles everything:
 
 Customers set `AGENT_TRIGGER=ssh`. This requires SSH exec permissions on the game server.
 
-### Option 4: Watch Mode
+### Option 5: Watch Mode
 
 Deploy the agent in watch mode as a persistent process:
 
@@ -170,6 +191,7 @@ The bot uploads the agent on first use. If it fails, check:
 ### Cache file not updating
 - Check that Node.js is available on the game server: `node --version`
 - Check the agent can read the save file (permissions)
+- If using `AGENT_TRIGGER=rcon`, verify RCON is connected and the game server supports `createHZSocket`
 - If using `AGENT_TRIGGER=panel`, verify the panel API key and server URL are correct
 - If using `AGENT_TRIGGER=ssh`, verify SSH exec is allowed (some hosts disable it)
 

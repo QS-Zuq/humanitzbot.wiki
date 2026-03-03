@@ -205,13 +205,15 @@ All values in milliseconds.
 
 ## Save Agent
 
-Reduces SFTP bandwidth by parsing the save file on the game server. See [Save Agent](Save-Agent) for full details.
+Reduces bandwidth by having the game server write a pre-parsed JSON cache instead of downloading the full save file. See [Save Agent](Save-Agent) for full details.
 
 | Key | Default | Description |
 |---|---|---|
 | `AGENT_MODE` | `auto` | `auto` = try agent, fall back to direct. `agent` = agent only. `direct` = always download full save. |
-| `AGENT_TRIGGER` | `auto` | How to tell the game server to run the parser. `auto`, `ssh`, `panel`, `none`. |
-| `AGENT_NODE_PATH` | `node` | Path to Node.js on the game server |
+| `AGENT_TRIGGER` | `auto` | How to trigger cache generation. `auto` = RCON → SSH → none. `rcon`, `panel`, `ssh`, `none`. |
+| `AGENT_PANEL_COMMAND` | `createHZSocket` | RCON/console command that tells the server to write `humanitz-cache.json` |
+| `AGENT_PANEL_DELAY` | `3000` | Milliseconds to wait after trigger before downloading cache |
+| `AGENT_NODE_PATH` | `node` | Path to Node.js on the game server (SSH trigger only) |
 | `AGENT_REMOTE_DIR` | — | Where to upload the agent (default: same dir as save) |
 | `AGENT_CACHE_PATH` | — | Explicit path to humanitz-cache.json (for host-managed agents) |
 | `AGENT_TIMEOUT` | `120000` | Max wait for agent execution (ms) |

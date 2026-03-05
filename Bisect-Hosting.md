@@ -6,6 +6,40 @@ Platform-specific setup details for Bisect Hosting customers. This page suppleme
 
 If your game server is on Bisect's game server hosting (not VPS), follow the **[Remote Setup](Setup-Remote)** guide and use the credentials below.
 
+---
+
+**Contents**
+- [Products Relevant to the Bot](#products-relevant-to-the-bot)
+- [Finding Your Credentials](#finding-your-credentials)
+- [Bot Hosting Setup](#bot-hosting-setup)
+- [Setup Wizard](#setup-wizard)
+- [Web Panel on Bot Hosting](#web-panel-on-bot-hosting)
+- [Web Hosting (Optional Domain Redirect)](#web-hosting-optional-domain-redirect)
+- [Pterodactyl Panel API](#pterodactyl-panel-api)
+- [Save File Polling](#save-file-polling)
+- [Interactive Console](#interactive-console)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## Products Relevant to the Bot
+
+Three Bisect products are relevant to running the bot. You need the **game server** at minimum. Bot hosting and web hosting are optional — you can run the bot anywhere with network access to the game server.
+
+| Product | What It Runs | Required? | Panel |
+|---------|-------------|-----------|-------|
+| **Game Server** | HumanitZ dedicated server | ✅ Yes | `games.bisecthosting.com` (Pterodactyl) |
+| **Bot Hosting** | Node.js — Discord bot + web panel | Optional (can run anywhere) | `games.bisecthosting.com` (same panel, separate server) |
+| **Web Hosting** | Static redirect page (cPanel) | Optional | `webserver.bisecthosting.com:2083` (cPanel, separate system) |
+
+- The **game server** is where players connect to play HumanitZ. The bot connects to it via RCON and SFTP.
+- **Bot hosting** runs Node.js. If you host the bot here, it's a separate server on the same Bisect panel as your game server. The web panel also runs here.
+- **Web hosting** (cPanel) can provide a custom domain for the web panel. Since cPanel can't run Node.js, it serves a redirect page that forwards visitors to the bot server. Entirely optional — users can access the web panel directly by IP:port.
+
+> **Note:** The game server and bot hosting are separate servers on the same panel (`games.bisecthosting.com`). RCON and SFTP credentials come from the _game server_, not the bot server.
+
+---
+
 ## Finding Your Credentials
 
 ### RCON
@@ -46,6 +80,114 @@ Common Bisect paths (for reference):
 /HumanitZServer/WelcomeMessage.txt
 ```
 
+---
+
+## Bot Hosting Setup
+
+If you're running the bot on Bisect's bot hosting:
+
+1. Buy **Discord Bot** hosting from Bisect (under Other Game Hosting)
+2. In the bot panel, go to **Startup** and set:
+   - **Docker Image / Node Version**: Node.js 18 or higher
+   - **Main File**: `src/index.js`
+3. Upload the bot code:
+   - **Git (recommended):** Git tab → clone `https://github.com/QS-Zuq/humanitzbot.git`
+   - **Manual:** Download ZIP from GitHub → upload via File Manager
+4. Create `.env` from `.env.example`:
+   - Bisect doesn't have a terminal, so open `.env.example` in File Manager → select all → copy
+   - Create a **New File** named `.env` → paste and fill in your values
+5. Minimum `.env` settings to start:
+   ```env
+   DISCORD_TOKEN=your_bot_token
+   DISCORD_CLIENT_ID=your_client_id
+   DISCORD_GUILD_ID=your_guild_id
+   PANEL_CHANNEL_ID=your_admin_channel_id
+   FIRST_RUN=true
+   ```
+6. Click **Start** — the setup wizard appears in your Discord panel channel
+
+---
+
+## Setup Wizard
+
+The setup wizard is the easiest way to configure the bot on Bisect. When you start with `FIRST_RUN=true` and a `PANEL_CHANNEL_ID`, the wizard:
+
+1. Posts an interactive setup embed in your Discord panel channel
+2. You select **Bisect / Remote** as your hosting profile
+3. You paste your Bisect panel URL and API key into a modal
+4. The wizard auto-detects:
+   - RCON host, port, and password (from startup variables)
+   - SFTP host, port, and credentials
+   - Game file paths (logs, save file, settings, welcome message)
+   - Bot server (if the same API key covers both game + bot servers)
+   - Available port allocations for the web panel
+5. If a second port is found on the bot server, it auto-configures the web panel
+6. Everything is saved to `.env` and the bot restarts with full configuration
+
+### Getting Your API Key
+
+1. Go to `games.bisecthosting.com`
+2. Click your profile (top right) → **Account** → **API Credentials**
+3. Create a new key — this key works for all servers on your account
+
+---
+
+## Web Panel on Bot Hosting
+
+The web panel is an Express.js server that runs inside the bot process. On Bisect bot hosting, it needs its own port allocation.
+
+### Getting a Port
+
+Your bot server starts with one port (used by Pterodactyl). The web panel needs a second one.
+
+1. Go to your bot server's **Network** tab
+2. If there's only one port, contact Bisect support and request a second port allocation
+3. The setup wizard detects extra allocations automatically
+
+### Required Settings
+
+```env
+WEB_MAP_PORT=25577              # Your second port allocation
+WEB_MAP_TRUST_PROXY=1           # Required for Pterodactyl
+DISCORD_OAUTH_SECRET=...        # From Discord Developer Portal → OAuth2
+WEB_MAP_CALLBACK_URL=http://bot-ip:25577/auth/callback
+```
+
+### Why `WEB_MAP_TRUST_PROXY=1`?
+
+Pterodactyl containers sit behind Docker networking and a reverse proxy. Without this setting, Express sees every request as coming from an internal Docker IP, which breaks rate limiting, OAuth redirects, and session security. Setting it to `1` tells Express to trust the `X-Forwarded-For` header from the proxy.
+
+### Discord OAuth Setup
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers) → your application
+2. Go to **OAuth2** → **Redirects**
+3. Add: `http://<bot-server-ip>:<web-panel-port>/auth/callback`
+4. Copy the **Client Secret** → set as `DISCORD_OAUTH_SECRET` in `.env`
+5. Set `WEB_MAP_CALLBACK_URL` in `.env` to the same URL
+
+---
+
+## Web Hosting (Optional Domain Redirect)
+
+Bisect's web hosting is standard cPanel shared hosting. It **cannot run Node.js**, so the web panel runs on the bot server. The cPanel site acts as a redirect to give you a custom domain.
+
+Skip this if you don't need a custom domain — users can access the web panel directly at `http://<bot-ip>:<port>`.
+
+### Setup
+
+1. Find the redirect files in the bot code: `src/web-map/bisect-bridge/`
+2. Edit `index.html` — set `BOT_PANEL_URL` to your bot server's web panel URL:
+   ```js
+   var BOT_PANEL_URL = 'http://123.456.789.0:25577';
+   ```
+3. Log in to cPanel at `webserver.bisecthosting.com:2083`
+4. Upload `index.html` (and optionally `.htaccess`) to `public_html/`
+5. Your domain now redirects visitors to the bot's web panel
+
+> **OAuth note:** `WEB_MAP_CALLBACK_URL` should point to the bot server's direct URL, not the cPanel domain. The redirect happens before OAuth, so Discord OAuth must go directly to the bot server.
+
+---
+
 ## Pterodactyl Panel API
 
 Bisect uses Pterodactyl for their game panel. Configuring the Panel API enables server power controls (start/stop/restart), backups, resource monitoring, and WebSocket RCON from the bot:
@@ -64,6 +206,8 @@ This enables:
 - Resource monitoring (CPU, RAM, disk) in the server status embed
 - **WebSocket RCON** — an alternative to TCP RCON that routes through the Pterodactyl console. Used automatically as a fallback when direct TCP RCON isn't reachable.
 - **Save file parsing** — The bot downloads and parses save files directly through the Panel API. **No SFTP required.** This gives you full player stats, world data, inventory tracking, timeline snapshots, and the activity log — all from the Panel API alone.
+
+---
 
 ## Save File Polling
 
@@ -88,6 +232,8 @@ If you also have SFTP configured, SFTP is preferred for save file downloads. The
 
 See [Save Agent](Save-Agent) for full details on all polling modes.
 
+---
+
 ## Interactive Console
 
 The bot has a stdin console mode that reads commands from standard input and writes to standard output. On Bisect, the Pterodactyl web console forwards input/output to the bot process, so you can type bot commands directly in the panel console:
@@ -98,6 +244,32 @@ ENABLE_STDIN_CONSOLE=true
 
 This gives you access to RCON commands, bot diagnostics, player lists, and server info through the Bisect panel's console tab — no SSH required.
 
+---
+
+## Managing the Bot
+
+### Viewing Logs
+
+Click the **Console** tab in the Bisect panel. All bot output appears in real-time. Look for:
+- `[BOT] Logged in as ...` — bot started successfully
+- `[RCON] Connected` — RCON connection established
+- Module status lines showing 🟢 Active, ⚫ Disabled, or 🟡 Skipped
+
+### Restarting
+
+Use the **Restart** button in the panel. The bot saves all data and posts a Bot Offline embed before shutting down.
+
+### Updating
+
+1. **Stop** the bot
+2. Pull latest code (Git tab → Pull, or upload new files via File Manager)
+3. Compare `.env.example` with your `.env` — new features may add new settings
+4. Click **Start**
+
+Data is preserved — the SQLite database and data files are never overwritten by updates.
+
+---
+
 ## Troubleshooting
 
 ### SFTP connection refused
@@ -106,8 +278,28 @@ Bisect SFTP port varies by plan — commonly 2022 or 8821, not the default 22. C
 ### RCON connection timeout
 Check that RCON is enabled in your server settings (`RCONEnabled=true`). Some Bisect plans require you to enable it manually in GameServerSettings.ini via the file manager. Verify the RCON port matches your **connection port + 2** (e.g., connection port 1005 → RCON port 1007). Also confirm the RCON password matches the value shown on the **Startup** tab — the value in GameServerSettings.ini may be incorrect until the server has been started at least once.
 
+### Web panel not accessible
+
+| Symptom | Fix |
+|---------|-----|
+| Connection refused on web panel port | Check that `WEB_MAP_PORT` matches a port allocation on your **bot server** (Network tab). |
+| OAuth redirects fail | Set `WEB_MAP_TRUST_PROXY=1` in `.env`. |
+| "Redirect URI mismatch" from Discord | `WEB_MAP_CALLBACK_URL` must exactly match a redirect URI in your Discord app's OAuth2 settings. |
+| Only one port on bot server | Contact Bisect support to request an additional port allocation. |
+
 ### File paths not found
 If auto-discovery fails, open the file manager in Bisect's panel (Files tab) and browse to find the actual file locations. Different Bisect plans may mount files at different paths. Set `FTP_BASE_PATH` if files are under a non-standard root.
 
 ### Save file downloads seem slow
 The save file is ~60MB. The bot checks modification time before downloading, so unchanged files are skipped. If downloads feel slow, check your network connection between the bot and Bisect's servers. Consider increasing `SAVE_POLL_INTERVAL` (default 300000ms / 5 minutes) if bandwidth is limited.
+
+### Can't create .env file
+Use File Manager → **New File** → name it `.env`. You can't use terminal commands like `cp` on Bisect bot hosting.
+
+### Bot starts but modules are skipped
+Check the **Bot Online** embed or console output. Each module shows its status:
+- 🟢 **Active** — working
+- ⚫ **Disabled** — `ENABLE_*=false`
+- 🟡 **Skipped** — missing config (reason shown)
+
+Common causes: missing channel IDs, SFTP not configured, or RCON credentials wrong.

@@ -240,6 +240,7 @@ For server power controls, resource monitoring, and backups through hosting pane
 | `WEB_MAP_PORT` | — | Port for the web panel (empty = disabled) |
 | `DISCORD_OAUTH_SECRET` | — | OAuth2 client secret from Discord Developer Portal |
 | `WEB_MAP_CALLBACK_URL` | — | OAuth2 redirect URI (must match Developer Portal config) |
+| `WEB_MAP_TRUST_PROXY` | `loopback` | Express trust proxy setting. Set to `1` for Pterodactyl/Docker hosts. See [Express docs](https://expressjs.com/en/guide/behind-proxies.html). |
 | `WEB_MAP_SESSION_SECRET` | — | Session signing secret (auto-generated if not set; sessions won't survive restarts) |
 | `WEB_PANEL_SURVIVOR_ROLES` | — | Discord role IDs for survivor access (comma-separated). Empty = any guild member. |
 | `WEB_PANEL_MOD_ROLES` | — | Discord role IDs for mod access |

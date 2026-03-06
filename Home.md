@@ -62,3 +62,11 @@ For technical details, see [Architecture](Architecture).
     <img src="https://img.shields.io/badge/%E2%80%8B-Buy_Me_a_Coffee-FF6D00?logo=buymeacoffee&logoColor=white" alt="Buy Me a Coffee" />
   </a>
 </p>
+
+## Hosted by BisectHosting
+
+<p align="center">
+  <a href="https://bisecthosting.com/zuq">
+    <img src="https://www.bisecthosting.com/partners/custom-banners/3ad6b933-dc50-4c3c-aaa2-858dc43b73ed.webp" alt="BisectHosting Partner Banner" />
+  </a>
+</p>

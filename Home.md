@@ -66,7 +66,7 @@ For technical details, see [Architecture](Architecture).
 ## Hosted by BisectHosting
 
 <p align="center">
-  <a href="https://bisecthosting.com/zuq">
+  <a href="https://www.bisecthosting.com/zuq?r=githubhome">
     <img src="https://www.bisecthosting.com/partners/custom-banners/3ad6b933-dc50-4c3c-aaa2-858dc43b73ed.webp" alt="BisectHosting Partner Banner" />
   </a>
 </p>

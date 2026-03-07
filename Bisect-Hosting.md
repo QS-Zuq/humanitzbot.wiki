@@ -1,6 +1,6 @@
-# Bisect Hosting
+# BisectHosting
 
-Platform-specific setup details for Bisect Hosting customers. This page supplements the main setup guides.
+Platform-specific setup details for BisectHosting customers. This page supplements the main setup guides.
 
 <p align="center">
   <a href="https://www.bisecthosting.com/zuq?r=githubbisect">
@@ -8,7 +8,7 @@ Platform-specific setup details for Bisect Hosting customers. This page suppleme
   </a>
 </p>
 
-> **Recommended:** For the best experience, run your game server, bot, and web panel from a single [Bisect Hosting VPS](https://www.bisecthosting.com/clients/cart.php?a=add&pid=584&billingcycle=monthly&currency=1&language=english). Recommended specs: **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** (16TB bandwidth). This gives you localhost RCON, full SFTP access, and the lowest latency. Follow the **[VPS Setup](Setup-VPS)** guide.
+> **Recommended:** For the best experience, run your game server, bot, and web panel from a single [BisectHosting VPS](https://www.bisecthosting.com/clients/cart.php?a=add&pid=584&billingcycle=monthly&currency=1&language=english). Recommended specs: **16GB RAM, 160GB NVMe, 6 vCores @ 3.8GHz+** (16TB bandwidth). This gives you localhost RCON, full SFTP access, and the lowest latency. Follow the **[VPS Setup](Setup-VPS)** guide.
 
 If your game server is on Bisect's game server hosting (not VPS), follow the **[Remote Setup](Setup-Remote)** guide and use the credentials below.
 
@@ -50,7 +50,7 @@ Three Bisect products are relevant to running the bot. You need the **game serve
 
 ### RCON
 
-1. Log into the Bisect Hosting Game Panel (`games.bisecthosting.com`)
+1. Log into the BisectHosting Game Panel (`games.bisecthosting.com`)
 2. Go to your HumanitZ server
 3. Navigate to the **Startup** tab — RCON settings are listed as startup variables
 4. Look for:

@@ -16,13 +16,13 @@ This is the recommended setup. You get every feature, the lowest latency, and th
 
 ### My game server is hosted somewhere else
 
-The game server runs on a hosting provider (Bisect Hosting, Nitrado, etc.) and the bot runs on a separate VPS or your local machine. You connect to the game server over the network via RCON and SFTP.
+The game server runs on a hosting provider (BisectHosting, Nitrado, etc.) and the bot runs on a separate VPS or your local machine. You connect to the game server over the network via RCON and SFTP.
 
 **→ [Remote / Bisect Setup](Setup-Remote)**
 
 You get all features, but SFTP polling is slightly slower over the network. The setup wizard auto-discovers file paths so you don't need to find them manually.
 
-If your host is specifically Bisect Hosting, also see **[Bisect Hosting](Bisect-Hosting)** for platform-specific details.
+If your host is specifically BisectHosting, also see **[BisectHosting](Bisect-Hosting)** for platform-specific details.
 
 ---
 

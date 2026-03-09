@@ -2,7 +2,7 @@
 
 Your game server and bot run on the same machine. This is the recommended setup.
 
-> **Recommended VPS specs:** 6 vCores (3.8GHz+), 16GB RAM, 160GB NVMe, 16TB bandwidth. [bisecthosting VPS](https://www.bisecthosting.com/clients/aff.php?aff=7202&pid=584) offers this tier.
+> **Recommended VPS specs:** 6 vCores (3.8GHz+), 16GB RAM, 160GB NVMe, 16TB bandwidth. [BisectHosting VPS](https://www.bisecthosting.com/clients/aff.php?aff=7202&pid=584) offers this tier.
 
 ## Prerequisites
 

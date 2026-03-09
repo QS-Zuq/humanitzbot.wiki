@@ -5,7 +5,7 @@
   * [VPS / Self-Hosted](Setup-VPS)
   * [Remote / Bisect](Setup-Remote)
   * [RCON Only](Setup-RCON-Only)
-* [bisecthosting](BisectHosting)
+* [BisectHosting](BisectHosting)
 * [Configuration](Configuration)
 
 **Usage**

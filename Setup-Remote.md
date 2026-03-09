@@ -60,7 +60,7 @@ Most hosting providers offer SFTP access. You need:
 - **SFTP Username** — from your host's panel
 - **SFTP Password** — from your host's panel
 
-If your host is Bisect Hosting, see **[Bisect Hosting](Bisect-Hosting)** for where to find these.
+If your host is bisecthosting, see **[bisecthosting](BisectHosting)** for where to find these.
 
 ## Configure
 
@@ -273,4 +273,4 @@ pm2 startup
 - [Configuration](Configuration) — full `.env` reference
 - [Features](Features) — what each module does
 - [Save Agent](Save-Agent) — reduce SFTP bandwidth
-- [Bisect Hosting](Bisect-Hosting) — Bisect-specific details
+- [bisecthosting](BisectHosting) — bisecthosting-specific details

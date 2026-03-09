@@ -2,7 +2,7 @@
 
 The Save Agent reduces bandwidth by having the game server produce a compact JSON cache (~200–500KB) instead of the bot downloading the full ~60MB save file on every poll. The cache contains all parsed player, world, and entity data — identical to what the bot's local parser produces.
 
-**Bisect Hosting** supports this out of the box via the `createHZSocket` console command, which tells the game server to write `humanitz-cache.json`. No extra scripts, no Node.js on the game server, no SFTP — just RCON + the Panel API to download the small cache file.
+**bisecthosting** supports this out of the box via the `createHZSocket` console command, which tells the game server to write `humanitz-cache.json`. No extra scripts, no Node.js on the game server, no SFTP — just RCON + the Panel API to download the small cache file.
 
 For other hosts, the bot can deploy and run a standalone parser script on the game server via SSH.
 
@@ -16,14 +16,14 @@ For other hosts, the bot can deploy and run a standalone parser script on the ga
 
 ## How It Works
 
-### Bisect Cache (recommended for Bisect Hosting)
+### Bisect Cache (recommended for bisecthosting)
 
 1. Bot sends `createHZSocket` via the Pterodactyl console
-2. Bisect's wrapper tells the game server to write `humanitz-cache.json`
+2. bisecthosting's wrapper tells the game server to write `humanitz-cache.json`
 3. Bot downloads the small cache file via Panel API
 4. Bot syncs the cache data into its SQLite database
 
-This is the fastest path for Bisect users — no extra scripts, no Node.js on the server, no SSH.
+This is the fastest path for bisecthosting users — no extra scripts, no Node.js on the server, no SSH.
 
 ### SSH Agent (fallback)
 
@@ -67,13 +67,13 @@ Controls how the bot tells the game server to generate `humanitz-cache.json`:
 
 | Trigger | How | When to Use |
 |---|---|---|
-| `auto` | Tries RCON (if connected), then SSH exec, then checks for existing cache. | **Default.** Works in most setups. On Bisect, automatically uses `createHZSocket`. |
-| `rcon` | Sends the configured command via RCON/console (default: `createHZSocket`). The host writes the cache file. | **Bisect Hosting** — fastest path, no SFTP or SSH needed. |
+| `auto` | Tries RCON (if connected), then SSH exec, then checks for existing cache. | **Default.** Works in most setups. On bisecthosting, automatically uses `createHZSocket`. |
+| `rcon` | Sends the configured command via RCON/console (default: `createHZSocket`). The host writes the cache file. | **bisecthosting** — fastest path, no SFTP or SSH needed. |
 | `panel` | Sends a console command through the Pterodactyl panel API. The host's wrapper intercepts it and runs the agent. | Hosting providers that use Pterodactyl and have set up an agent wrapper. |
 | `ssh` | Bot uploads agent via SFTP, then executes it via SSH exec. | VPS or any server with SSH access. |
 | `none` | Bot never triggers anything. Assumes something else writes the cache (cron, systemd, host scheduler). | When the host manages cache generation externally. |
 
-> **Bisect game panel hosting:** With the Panel API configured, `AGENT_TRIGGER=auto` (the default) automatically detects RCON and sends `createHZSocket` to generate the cache. The bot then downloads the small cache file via the Panel API. **This is near-realtime** — ~4MB JSON download in under a second vs ~60MB binary save. No SFTP, no SSH, no extra scripts.
+> **bisecthosting game panel hosting:** With the Panel API configured, `AGENT_TRIGGER=auto` (the default) automatically detects RCON and sends `createHZSocket` to generate the cache. The bot then downloads the small cache file via the Panel API. **This is near-realtime** — ~4MB JSON download in under a second vs ~60MB binary save. No SFTP, no SSH, no extra scripts.
 >
 
 ### Panel API Direct Mode (No Agent Needed)
@@ -128,9 +128,9 @@ No npm packages needed. The script is fully self-contained.
 
 For hosting providers who want to offer agent support to their customers:
 
-### Option 1: Bisect Hosting (createHZSocket)
+### Option 1: bisecthosting (createHZSocket)
 
-Bisect's game panel supports the `createHZSocket` command. When sent via the Pterodactyl console, Bisect's wrapper tells the game server to write `humanitz-cache.json` directly — no extra scripts or Node.js required.
+bisecthosting's game panel supports the `createHZSocket` command. When sent via the Pterodactyl console, bisecthosting's wrapper tells the game server to write `humanitz-cache.json` directly — no extra scripts or Node.js required.
 
 1. Ensure the Panel API is configured (`PANEL_SERVER_URL` + `PANEL_API_KEY`)
 2. The bot sends `createHZSocket` via RCON/console on each poll cycle

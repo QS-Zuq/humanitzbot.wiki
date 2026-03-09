@@ -223,7 +223,7 @@ When RCON isn't configured, the panel channel shows an interactive setup wizard 
 
 **🖥️ VPS / Self-hosted** — Bot and game server on the same machine. Pre-fills RCON as `127.0.0.1:8888` and SFTP as `127.0.0.1:22`.
 
-**🌐 Bisect / Remote host** — Game server on a remote host. Pre-fills common Bisect defaults (RCON port 27015, SFTP port 8821).
+**🌐 bisecthosting / Remote host** — Game server on a remote host. Pre-fills common bisecthosting defaults (RCON port 27015, SFTP port 8821).
 
 **📡 RCON Only** — Minimal setup with just RCON credentials for basic features (server status, chat relay, commands).
 

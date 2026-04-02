@@ -38,12 +38,10 @@ humanitzbot/
 │   │   ├── log-watcher-events.js # Event type definitions
 │   │   ├── log-watcher-threads.js # Thread management
 │   │   ├── milestone-tracker.js  # Automatic milestone announcements
-│   │   ├── panel-channel.js      # Admin dashboard in Discord
 │   │   ├── panel-constants.js    # Panel embed constants
 │   │   ├── panel-diagnostics.js  # Bot diagnostics
 │   │   ├── panel-env.js          # .env editor in panel
 │   │   ├── panel-multi-server.js # Multi-server panel interactions
-│   │   ├── panel-setup-wizard.js # Interactive setup wizard
 │   │   ├── player-embed.js       # Player stat embed builder
 │   │   ├── player-stats-channel.js # Player leaderboard + profiles
 │   │   ├── player-stats-embeds.js  # Embed templates
@@ -136,7 +134,7 @@ Game Server ────────┤
 `src/index.js` creates the Discord client, loads slash commands from `src/commands/`, then initializes modules conditionally:
 
 1. **Database** — Always initialized. Schema auto-migrates. Game reference data seeded.
-2. **RCON** — Connects if credentials are configured. If not, enters setup wizard mode.
+2. **RCON** — Connects if credentials are configured. If not, prints a warning to configure RCON via `npm run setup`.
 3. **SaveService** — Starts if SFTP is configured. Handles agent mode negotiation.
 4. **SnapshotService** — Starts if SaveService is active.
 5. **Discord modules** — Each module checks its own toggle and required channels before starting.

@@ -45,11 +45,9 @@ npm install
 
 ## First Run
 
-There are two ways to configure the bot: the **setup wizard** (recommended) or **manual editing**.
+There are two ways to configure the bot: the **`npm run setup` CLI** (recommended) or **manual editing**.
 
-### Option A: Setup Wizard (recommended)
-
-The wizard handles RCON, SFTP, and channel assignment through an interactive Discord panel. You just need to give it enough to log in.
+### Option A: CLI Setup (recommended)
 
 **Step 1 — Generate the `.env` file:**
 
@@ -76,7 +74,7 @@ Open `.env` in a text editor:
 nano .env
 ```
 
-Set only these four values (see [Setup Guide — Create a Discord Bot](Setup-Guide#create-a-discord-bot) for where to find each one):
+Set these three values (see [Setup Guide — Create a Discord Bot](Setup-Guide#create-a-discord-bot) for where to find each one):
 
 ```env
 # Bot token — Developer Portal → your app → Bot → Reset Token
@@ -87,28 +85,25 @@ DISCORD_CLIENT_ID=paste_your_application_id_here
 
 # Server ID — right-click your server name in Discord → Copy Server ID
 DISCORD_GUILD_ID=paste_your_server_id_here
-
-# Panel channel ID — right-click the channel → Copy Channel ID
-PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
-Save and close. Leave everything else as-is — the wizard will handle RCON, SFTP, channels, and file paths.
+Save and close.
 
-**Step 3 — Start the bot:**
+**Step 3 — Run the setup CLI:**
+
+```bash
+npm run setup
+```
+
+The setup CLI connects via RCON and SFTP, auto-discovers all game file paths, and imports historical data. Since the bot is on the same machine as the game server, use `127.0.0.1` for both RCON and SFTP hosts.
+
+**Step 4 — Start the bot:**
 
 ```bash
 npm start
 ```
 
-The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** as an interactive embed in your panel channel:
-
-1. **Hosting profile** — Choose "VPS / Self-hosted". The wizard pre-fills RCON and SFTP with localhost defaults.
-2. **RCON** — Pre-filled as `127.0.0.1:8888`. Enter your RCON password. The bot tests the connection live.
-3. **SFTP** — Pre-filled as `127.0.0.1:22`. Enter your username and password. The bot connects, searches for game files, and auto-discovers all paths.
-4. **Channels** — Enter channel IDs for server status, player stats, activity log, and chat relay (all optional).
-5. **Apply** — The bot writes all settings to `.env` and restarts with the full configuration.
-
-After the wizard completes, everything is configured. The bot restarts, imports server data, and starts posting to your channels.
+The bot connects, imports server data, and starts posting to your configured channels.
 
 ---
 
@@ -140,9 +135,6 @@ FTP_HOST=127.0.0.1
 FTP_PORT=22
 FTP_USER=your_linux_user
 FTP_PASSWORD=your_linux_password
-
-# Panel channel ID — right-click the channel → Copy Channel ID
-PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
 For SSH key authentication instead of password:
@@ -160,15 +152,15 @@ npm start
 
 If all credentials are valid, the bot connects and starts immediately. SFTP file paths are auto-discovered on first connection — you don't need to set them manually.
 
-### Setup Utility (optional)
+### Setup CLI
 
-To import existing historical data (past player stats, playtime, activity):
+To import existing historical data (past player stats, playtime, activity) or re-run path discovery:
 
 ```bash
 npm run setup
 ```
 
-This downloads logs from the game server via SFTP, parses them, and populates the database with historical data. It also auto-discovers file paths if they aren't set in `.env`.
+This connects via RCON and SFTP, auto-discovers all game file paths, downloads logs, and populates the database with historical data.
 
 Other setup modes:
 ```bash

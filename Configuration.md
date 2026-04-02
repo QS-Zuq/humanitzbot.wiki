@@ -2,7 +2,7 @@
 
 Complete reference for every `.env` setting. The bot creates `.env` from `.env.example` on first run. All settings have sensible defaults — only the Discord and RCON sections are required to start.
 
-Display settings (anything starting with `SHOW_`) can also be changed at runtime through the panel channel in Discord. Runtime changes are stored in the database and persist across restarts without editing `.env`.
+Display settings (anything starting with `SHOW_`) can also be changed at runtime through the Web Dashboard. Runtime changes are stored in the database and persist across restarts without editing `.env`.
 
 ## Discord (required)
 
@@ -36,7 +36,7 @@ Display settings (anything starting with `SHOW_`) can also be changed at runtime
 
 ### SFTP File Paths
 
-These are auto-discovered by the setup wizard and `npm run setup`. You only need to set them manually if auto-discovery fails.
+These are auto-discovered by `npm run setup`. You only need to set them manually if auto-discovery fails.
 
 | Key | Default |
 |---|---|
@@ -51,7 +51,6 @@ These are auto-discovered by the setup wizard and `npm run setup`. You only need
 
 | Key | Default | Description |
 |---|---|---|
-| `PANEL_CHANNEL_ID` | — | **Required.** Admin dashboard channel. All bot controls flow through here. |
 | `ADMIN_CHANNEL_ID` | — | Fallback channel for admin notifications |
 | `CHAT_CHANNEL_ID` | — | Discord ↔ in-game chat relay channel |
 | `LOG_CHANNEL_ID` | — | Log watcher output (kills, deaths, connections) |
@@ -227,7 +226,6 @@ For server power controls, resource monitoring, and backups through hosting pane
 |---|---|---|
 | `PANEL_SERVER_URL` | — | Full URL to your server in the panel (e.g., `https://games.host.com/server/abc123`) |
 | `PANEL_API_KEY` | — | API key from your panel account |
-| `ENABLE_PANEL` | `true` | Enable the `/qspanel` command and panel API features |
 | `ENABLE_GAME_SETTINGS_EDITOR` | `true` | Enable the in-panel GameServerSettings.ini editor |
 | `ENABLE_SSH_RESOURCES` | `false` | Use SSH for CPU/RAM monitoring instead of the panel API |
 | `SSH_PORT` | `FTP_PORT` | SSH port if different from SFTP port |

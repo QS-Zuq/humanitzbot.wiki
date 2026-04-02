@@ -20,7 +20,7 @@ The game server runs on a hosting provider (BisectHosting, Nitrado, etc.) and th
 
 **→ [Remote / Bisect Setup](Setup-Remote)**
 
-You get all features, but SFTP polling is slightly slower over the network. The setup wizard auto-discovers file paths so you don't need to find them manually.
+You get all features, but SFTP polling is slightly slower over the network. `npm run setup` auto-discovers file paths so you don't need to find them manually.
 
 If your host is specifically BisectHosting, also see **[BisectHosting](BisectHosting)** for platform-specific details.
 
@@ -70,17 +70,15 @@ You'll need four values. Here's exactly where to find each one:
 | **Bot Token** | `DISCORD_TOKEN` | [Developer Portal](https://discord.com/developers/applications) → your app → **Bot** → click **Reset Token** and copy it. You only see it once. |
 | **Application ID** | `DISCORD_CLIENT_ID` | [Developer Portal](https://discord.com/developers/applications) → your app → **General Information** → **Application ID** (top of the page). Copy the number. |
 | **Server ID** | `DISCORD_GUILD_ID` | In Discord: right-click your **server name** (top of the channel list) → **Copy Server ID**. If you don't see this option, enable Developer Mode first (see below). |
-| **Panel Channel ID** | `PANEL_CHANNEL_ID` | In Discord: right-click the **channel** you want the bot's admin panel in → **Copy Channel ID**. |
 
 > **Don't see "Copy ID" options?** Open Discord → Settings (⚙️) → **App Settings** → **Advanced** → enable **Developer Mode**. Now right-click menus will show ID options.
 
 ### Create Discord Channels
 
-Create at least one channel for the admin panel before setup. The rest are optional — the bot skips features for any channel you don't configure.
+Create channels for the features you want to enable. All channels are optional — the bot skips features for any channel you don't configure.
 
 | Channel | Purpose | Required? |
 |---|---|---|
-| **Panel** | Bot admin dashboard with controls and settings | **Yes** |
 | **Server Status** | Auto-updating server info embed | Optional |
 | **Player Stats** | Player leaderboard and stat profiles | Optional |
 | **Activity / Log** | Activity feed (kills, deaths, building, etc.) | Optional |

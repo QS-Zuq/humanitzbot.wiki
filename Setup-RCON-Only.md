@@ -93,9 +93,6 @@ RCON_HOST=your.server.ip
 RCON_PORT=8888
 RCON_PASSWORD=your_rcon_password
 
-# Panel channel ID — right-click the channel → Copy Channel ID
-PANEL_CHANNEL_ID=paste_your_channel_id_here
-
 # Optional channels
 SERVER_STATUS_CHANNEL_ID=your_status_channel_id
 CHAT_CHANNEL_ID=your_chat_channel_id
@@ -111,7 +108,7 @@ npm start
 
 The bot connects to RCON and starts the enabled modules. SFTP-dependent modules are skipped automatically.
 
-Alternatively, if you only set the four Discord credentials and leave RCON blank, the bot launches the **setup wizard** in your panel channel — choose "RCON Only" and enter your RCON details through the interactive prompts.
+Alternatively, run `npm run setup` to configure RCON credentials interactively if you prefer not to edit `.env` manually.
 
 ## Keeping the Bot Running
 

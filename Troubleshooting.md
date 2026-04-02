@@ -5,22 +5,13 @@ Common issues and solutions.
 ## Bot Won't Start
 
 ### ".env file created from template"
-The bot found no `.env` file and created one from `.env.example`. This is the expected first step — **the bot exits on purpose** so you can edit the file before it tries to connect. Open `.env`, set at minimum `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, and `PANEL_CHANNEL_ID`, then run `npm start` again. See [Setup Guide](Setup-Guide) for the full walkthrough.
+The bot found no `.env` file and created one from `.env.example`. This is the expected first step — **the bot exits on purpose** so you can edit the file before it tries to connect. Open `.env`, set at minimum `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `DISCORD_GUILD_ID`, then run `npm start` again. See [Setup Guide](Setup-Guide) for the full walkthrough.
 
-### Setup wizard doesn't appear
-The setup wizard only launches after the bot successfully logs into Discord. You need to complete these steps in order:
-
-1. `npm start` — creates `.env` from template, exits
-2. Edit `.env` — set your four Discord credentials (`DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `PANEL_CHANNEL_ID`)
-3. `npm start` again — bot logs into Discord, detects RCON is not configured, launches the wizard in your panel channel
-
-If you set RCON credentials in `.env` before starting, the bot skips the wizard and connects directly. The wizard only appears when RCON is missing or has placeholder values like `your_rcon_password`.
+### RCON not configured on startup
+If RCON credentials are missing or have placeholder values, the bot will warn on startup and skip RCON-dependent modules. Run `npm run setup` to configure RCON and SFTP interactively, or edit `.env` directly with your credentials.
 
 ### "Missing or placeholder value for: discordToken"
 Your `.env` file has the default placeholder values. Replace `your_discord_bot_token_here` with your actual bot token.
-
-### "PANEL_CHANNEL_ID is required"
-The bot requires a panel channel. Create a channel in Discord, copy its ID, and set `PANEL_CHANNEL_ID` in `.env`.
 
 ### Node.js version too old
 The bot requires Node.js 18 or newer. Check with `node --version`. On Debian/Ubuntu, the system package (`apt install nodejs`) often installs an outdated version. Use the [NodeSource repository](https://deb.nodesource.com/) instead:
@@ -82,7 +73,7 @@ RCON uses TCP. If the connection frequently times out:
 
 ### File not found
 - Run `npm run setup:find` to auto-discover file paths
-- The setup wizard also auto-discovers paths during SFTP setup
+- `npm run setup:find` also auto-discovers paths
 - Check your host's file manager to find the actual paths
 - If your host has a non-standard root, set `FTP_BASE_PATH`
 
@@ -94,7 +85,7 @@ RCON uses TCP. If the connection frequently times out:
 ## Discord
 
 ### Bot not responding to slash commands
-- Verify the bot is online in Discord (check the panel channel)
+- Verify the bot is online in Discord (check the console output or server status embed)
 - Commands are auto-registered on startup. If they don't appear, wait a few minutes (Discord caches command registration)
 - Check that the bot has the `applications.commands` scope in your invite URL
 
@@ -183,5 +174,5 @@ Your `.env` settings are preserved. Only bot-created content is wiped.
 
 1. Check the bot's console output — it logs detailed error messages
 2. Run `npm test` to verify the installation is healthy
-3. Check the panel channel diagnostics (uptime, memory, RCON/SFTP status)
+3. Check the Web Dashboard module status (uptime, memory, RCON/SFTP status)
 4. Open an issue on [GitHub](https://github.com/QS-Zuq/humanitzbot/issues)

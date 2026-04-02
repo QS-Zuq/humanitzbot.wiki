@@ -1,6 +1,6 @@
 # Features
 
-Every feature is independently toggleable via `.env` or the panel channel settings editor. Modules that depend on SFTP are automatically skipped if credentials aren't configured.
+Every feature is independently toggleable via `.env` or the Web Dashboard settings editor. Modules that depend on SFTP are automatically skipped if credentials aren't configured.
 
 ## Server Status
 
@@ -197,43 +197,18 @@ Automated summary embeds:
 - **Daily recap** — Unique players, kills, deaths, top performers, new players
 - **Weekly digest** — Aggregated stats with week-over-week comparisons
 
-## Panel Channel
+## CLI Setup
 
-**Channel:** `PANEL_CHANNEL_ID` (required)
+Run `npm run setup` to configure RCON and SFTP credentials, auto-discover all game file paths, and import historical data. The setup utility supports three modes:
 
-The bot's admin dashboard in Discord. Two persistent embeds:
+```bash
+npm run setup           # Full setup: discover paths + import historical data
+npm run setup:find      # Just discover file paths, don't import
+npm run setup:validate  # Compare server data against local data
+npm run setup:local     # Re-import from already-downloaded files in data/
+```
 
-### Bot Controls
-- Settings editor with toggleable display options
-- Module status overview
-- Diagnostics (uptime, memory, DB size, RCON/SFTP status)
-
-### Game Server Panel
-- Server power controls (start, stop, restart) via panel API or Docker
-- Quick commands (info, players, save)
-- Backup creation
-- Game settings editor (GameServerSettings.ini via SFTP)
-- Environment settings editor
-
-All panel interactions require Discord Administrator permission.
-
-## Setup Wizard
-
-When RCON isn't configured, the panel channel shows an interactive setup wizard with three hosting profiles:
-
-**🖥️ VPS / Self-hosted** — Bot and game server on the same machine. Pre-fills RCON as `127.0.0.1:8888` and SFTP as `127.0.0.1:22`.
-
-**🌐 BisectHosting / Remote host** — Game server on a remote host. Pre-fills common BisectHosting defaults (RCON port 27015, SFTP port 8821).
-
-**📡 RCON Only** — Minimal setup with just RCON credentials for basic features (server status, chat relay, commands).
-
-The wizard walks through:
-1. **RCON connection** — Enter credentials (pre-filled from profile), bot tests the connection live
-2. **SFTP connection** — Enter credentials, bot tests and auto-discovers all game file paths
-3. **Channel assignment** — Set channel IDs for each feature
-4. **Apply** — Writes to `.env` and restarts
-
-No manual file editing required for initial setup.
+For manual `.env` editing, see [Configuration](Configuration) for the full reference.
 
 ## Multi-Server
 

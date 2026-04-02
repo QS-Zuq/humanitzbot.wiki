@@ -18,7 +18,7 @@ If your game server is on BisectHosting's game server hosting (not VPS), follow 
 - [Products Relevant to the Bot](#products-relevant-to-the-bot)
 - [Finding Your Credentials](#finding-your-credentials)
 - [Bot Hosting Setup](#bot-hosting-setup)
-- [Setup Wizard](#setup-wizard)
+- [CLI Setup](#cli-setup)
 - [Web Panel on Bot Hosting](#web-panel-on-bot-hosting)
 - [Web Hosting (Optional Domain Redirect)](#web-hosting-optional-domain-redirect)
 - [Pterodactyl Panel API](#pterodactyl-panel-api)
@@ -74,7 +74,7 @@ For a full walkthrough with screenshots, see [BisectHosting's SFTP setup guide](
 
 ### File Paths
 
-You don't need to configure file paths manually. The bot's setup wizard and `npm run setup` both auto-discover file paths on BisectHosting servers via SFTP.
+You don't need to configure file paths manually. `npm run setup` auto-discovers file paths on BisectHosting servers via SFTP.
 
 Common BisectHosting paths (for reference):
 ```
@@ -107,30 +107,27 @@ If you're running the bot on BisectHosting's bot hosting:
    DISCORD_TOKEN=your_bot_token
    DISCORD_CLIENT_ID=your_client_id
    DISCORD_GUILD_ID=your_guild_id
-   PANEL_CHANNEL_ID=your_admin_channel_id
    FIRST_RUN=true
    ```
-6. Click **Start** — the setup wizard appears in your Discord panel channel
+6. Click **Start** — then run `npm run setup` to configure RCON and SFTP
 
 ---
 
-## Setup Wizard
+## CLI Setup
 
-The setup wizard is the easiest way to configure the bot on BisectHosting. When you start with `FIRST_RUN=true` and a `PANEL_CHANNEL_ID`, the wizard:
+`npm run setup` is the recommended way to configure the bot on BisectHosting. It connects via RCON and SFTP and handles the full configuration automatically:
 
-1. Posts an interactive setup embed in your Discord panel channel
-2. You select **BisectHosting / Remote** as your hosting profile
-3. You paste your BisectHosting panel URL and API key into a modal
-4. The wizard auto-detects:
-   - RCON host, port, and password (from startup variables)
-   - SFTP host, port, and credentials
+1. Prompts for your RCON host, port, and password — validates the connection live
+2. Prompts for your SFTP host, port, username, and password — connects and auto-discovers:
    - Game file paths (logs, save file, settings, welcome message)
-   - Bot server (if the same API key covers both game + bot servers)
-   - Available port allocations for the web panel
-5. If a second port is found on the bot server, it auto-configures the web panel
-6. Everything is saved to `.env` and the bot restarts with full configuration
+3. Imports historical data (logs, player stats, activity)
+4. Writes all discovered paths to `.env`
+
+After running setup, start the bot with `npm start`.
 
 ### Getting Your API Key
+
+To enable server power controls, backups, and resource monitoring via the Pterodactyl Panel API:
 
 1. Go to `games.bisecthosting.com`
 2. Click your profile (top right) → **Account** → **API Credentials**
@@ -148,7 +145,7 @@ Your bot server starts with one port (used by Pterodactyl). The web panel needs 
 
 1. Go to your bot server's **Network** tab
 2. If there's only one port, contact BisectHosting support and request a second port allocation
-3. The setup wizard detects extra allocations automatically
+3. Once allocated, set the port as `WEB_MAP_PORT` in `.env`
 
 ### Required Settings
 
@@ -207,7 +204,7 @@ The `PANEL_SERVER_URL` is the full URL you see in your browser when viewing your
 
 This enables:
 - The `/qspanel` slash command (start, stop, restart, backups, console)
-- Server power controls in the panel channel
+- Server power controls in the Web Dashboard
 - The Controls tab in the web panel
 - Resource monitoring (CPU, RAM, disk) in the server status embed
 - **WebSocket RCON** — an alternative to TCP RCON that routes through the Pterodactyl console. Used automatically as a fallback when direct TCP RCON isn't reachable.

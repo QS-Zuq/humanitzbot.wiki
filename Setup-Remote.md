@@ -64,13 +64,11 @@ If your host is BisectHosting, see **[BisectHosting](BisectHosting)** for where 
 
 ## Configure
 
-There are two ways to configure the bot: the **setup wizard** (recommended) or **manual editing**.
+There are two ways to configure the bot: the **`npm run setup` CLI** (recommended) or **manual editing**.
 
 ## First Run
 
-### Option A: Setup Wizard (recommended)
-
-The wizard handles RCON, SFTP, file discovery, and channel assignment through an interactive Discord panel. You just need to give it enough to log in.
+### Option A: CLI Setup (recommended)
 
 **Step 1 — Generate the `.env` file:**
 
@@ -107,7 +105,7 @@ notepad .env
 ```
 </details>
 
-Set only these four values (see [Setup Guide — Create a Discord Bot](Setup-Guide#create-a-discord-bot) for where to find each one):
+Set these three values (see [Setup Guide — Create a Discord Bot](Setup-Guide#create-a-discord-bot) for where to find each one):
 
 ```env
 # Bot token — Developer Portal → your app → Bot → Reset Token
@@ -118,28 +116,25 @@ DISCORD_CLIENT_ID=paste_your_application_id_here
 
 # Server ID — right-click your server name in Discord → Copy Server ID
 DISCORD_GUILD_ID=paste_your_server_id_here
-
-# Panel channel ID — right-click the channel → Copy Channel ID
-PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
-Save and close. Leave everything else as-is — the wizard will handle the rest.
+Save and close.
 
-**Step 3 — Start the bot:**
+**Step 3 — Run the setup CLI:**
+
+```bash
+npm run setup
+```
+
+The setup CLI connects to your remote game server via RCON and SFTP, auto-discovers all game file paths, and imports historical data. Enter your RCON host, port, password, and SFTP credentials when prompted.
+
+**Step 4 — Start the bot:**
 
 ```bash
 npm start
 ```
 
-The bot logs into Discord and detects that RCON is not configured. It launches the **setup wizard** in your panel channel:
-
-1. **Hosting profile** — Choose "Bisect / Remote". The wizard pre-fills common remote defaults (RCON port 27015, SFTP port 8821).
-2. **RCON** — Enter your RCON host, port, and password. The bot tests the connection live.
-3. **SFTP** — Enter your SFTP host, port, username, and password. The bot connects and auto-discovers all game file paths.
-4. **Channels** — Enter channel IDs for status, stats, activity, chat (all optional).
-5. **Apply** — The bot writes everything to `.env` and restarts with the full configuration.
-
-After the wizard completes, the bot restarts, imports server data, and starts posting to your channels.
+The bot connects, imports server data, and starts posting to your configured channels.
 
 ---
 
@@ -193,9 +188,6 @@ FTP_HOST=your.server.ip
 FTP_PORT=2022
 FTP_USER=your_sftp_user
 FTP_PASSWORD=your_sftp_password
-
-# Panel channel ID — right-click the channel → Copy Channel ID
-PANEL_CHANNEL_ID=paste_your_channel_id_here
 ```
 
 You do **not** need to set any `FTP_*_PATH` values. The bot auto-discovers file paths on first connection.
